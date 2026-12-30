@@ -101,3 +101,6 @@ const box=document.createElement("div");box.innerHTML="<h2>👥 Tournament Playe
 async function loadPlayers(){const{data}=await db.from("tournament_players").select("username,tournaments(name)");plist.innerHTML=data&&data.length?data.map(p=>"🏆 "+p.tournaments.name+" - "+p.username).join("<br>"):"No players yet"}
 loadPlayers();setInterval(loadPlayers,5000);
 </script>
+<script>
+async function joinT(name){if(!me){alert("Login first");return}const{data:t}=await db.from("tournaments").select("id,name").ilike("name","%"+name.split(" ")[0]+"%").single();if(!t){tMsg.textContent="Tournament not found";return}const{error}=await db.from("tournament_players").insert({tournament_id:t.id,player_id:me.id,username:myName});tMsg.textContent=error?"⚠️ Already joined "+t.name:"✅ "+myName+", you joined "+t.name;showJoined();loadPlayers()}
+</script>
