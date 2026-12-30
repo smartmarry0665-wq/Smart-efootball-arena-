@@ -129,3 +129,8 @@ async function submitResult(){if(!me){rMsg.textContent="Login first";return}cons
 async function loadResults(){const{data}=await db.from("match_results").select("*").order("created_at",{ascending:false}).limit(10);results.innerHTML="<h3>Recent Results</h3>"+(data||[]).map(r=>`<p><b>${r.username}</b> ${r.my_score} - ${r.opponent_score} <b>${r.opponent}</b> (${r.status})<br><img src="${r.screenshot_url}" style="width:200px;border-radius:10px"></p>`).join("")}
 setTimeout(resultForm,4000);
 </script>
+<script>
+async function approve(id,s){await db.from("match_results").update({status:s}).eq("id",id);loadResults()}
+async function loadResults(){const{data}=await db.from("match_results").select("*").order("created_at",{ascending:false}).limit(10);results.innerHTML="<h3>Recent Results</h3>"+(data||[]).map(r=>`<p><b>${r.username}</b> ${r.my_score} - ${r.opponent_score} <b>${r.opponent}</b> (${r.status=="approved"?"✅ approved":r.status=="rejected"?"❌ rejected":"⏳ pending"})<br><img src="${r.screenshot_url}" style="width:200px;border-radius:10px">${myName=="Smarty0665"&&r.status=="pending"?`<br><button onclick="approve('${r.id}','approved')">✅ APPROVE</button> <button onclick="approve('${r.id}','rejected')">❌ REJECT</button>`:""}</p>`).join("")}
+setTimeout(loadResults,4500);
+</script>
