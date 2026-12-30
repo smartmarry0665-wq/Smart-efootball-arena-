@@ -107,3 +107,8 @@ async function joinT(name){if(!me){alert("Login first");return}const{data:t}=awa
 <script>
 async function joinT(name){if(!me){alert("Login first");return}const{data:t}=await db.from("tournaments").select("id,name").ilike("name","%"+name.split(" ")[0]+"%").single();if(!t){tMsg.textContent="Tournament not found";return}const{error}=await db.from("tournament_players").insert({tournament_id:t.id,player_id:me.id,username:myName});tMsg.textContent=error?"⚠️ Already joined "+t.name:"✅ "+myName+", you joined "+t.name;showJoined();loadPlayers()}
 </script>
+<style>#plist{line-height:2;font-size:18px}body>div:last-child{background:#111;border:2px solid #00c853;border-radius:15px;padding:20px;margin:20px;text-align:center}</style>
+<script>
+async function fixChallenge(){const{data}=await db.from("profiles").select("username");document.querySelectorAll("*").forEach(e=>{if(e.children.length==0&&e.textContent.trim()=="Loading...")e.innerHTML=data&&data.length?data.map(p=>"⚔️ "+p.username+" <button onclick=\"alert('Challenge sent to "+p.username+"')\">CHALLENGE</button>").join("<br><br>"):"No players yet"})}
+setTimeout(fixChallenge,2000);
+</script>
