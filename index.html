@@ -155,3 +155,8 @@ async function generateFixtures(){const[id,name]=fxT.value.split("|");const{data
 async function loadFixtures(){const{data}=await db.from("fixtures").select("*").order("created_at",{ascending:true});fxList.innerHTML=data&&data.length?data.map(f=>`<p style="border-top:1px solid #333;padding:10px">🏆 <b>${f.tournament_name}</b><br>⚔️ <b>${f.player1}</b> vs <b>${f.player2}</b><br>🗓️ ${f.match_time?new Date(f.match_time).toLocaleString():"Lokaci bai sa ba"} | ${f.status}</p>`).join(""):"Babu fixtures tukuna"}
 setTimeout(fixturesBox,6000);
 </script>
+<script>
+function addPlayerBox(){if(myName!="Smarty0665")return;const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid #9c27b0;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";d.innerHTML=`<h2>➕ Admin: Add Player</h2><select id="apT"></select><br><input id="apName" placeholder="Player username e.g. Ali"><br><button onclick="addPlayer()">➕ ADD PLAYER</button><p id="apMsg"></p>`;document.body.appendChild(d);db.from("tournaments").select("id,name").then(({data})=>apT.innerHTML=(data||[]).map(t=>`<option value="${t.id}">${t.name}</option>`).join(""))}
+async function addPlayer(){if(!apName.value){apMsg.textContent="⚠️ Sa sunan player";return}const{error}=await db.from("tournament_players").insert({tournament_id:apT.value,username:apName.value});apMsg.textContent=error?"❌ "+error.message:"✅ An kara "+apName.value;apName.value="";loadPlayers()}
+setTimeout(addPlayerBox,6500);
+</script>
