@@ -167,3 +167,27 @@ async function loadResultList(){const{data}=await db.from("fixtures").select("*"
 async function submitResult(){if(!rsF.value||rs1.value==""||rs2.value==""){rsMsg.textContent="⚠️ Zabi wasa ka sa score biyu";return}const[id,p1,p2]=rsF.value.split("|");const s1=+rs1.value,s2=+rs2.value;const winner=s1>s2?p1:s2>s1?p2:"Draw";const{error}=await db.from("fixtures").update({score1:s1,score2:s2,winner:winner,status:"completed"}).eq("id",id);rsMsg.textContent=error?"❌ "+error.message:"✅ An ajiye: "+p1+" "+s1+" - "+s2+" "+p2+" | Winner: "+winner;loadFixtures();loadResultList()}
 setTimeout(resultBox,7000);
 </script>
+<style>
+body{background:#0a0a0a!important;color:#fff;font-family:Arial,sans-serif;margin:0;padding:0}
+button{background:#00c853;color:#fff;border:0;padding:12px 22px;border-radius:25px;font-weight:bold;font-size:16px;margin:5px}
+input,select{padding:12px;border-radius:10px;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:16px;margin:5px;max-width:85%}
+#topNav{position:sticky;top:0;background:#111;border-bottom:2px solid #00c853;padding:12px;text-align:center;z-index:999}
+#topNav a{color:#fff;text-decoration:none;font-weight:bold;margin:0 8px;font-size:15px}
+#hero{text-align:center;padding:35px 15px;background:linear-gradient(180deg,#003d1a,#0a0a0a)}
+.card{max-width:700px;margin:20px auto!important;border-radius:18px!important;box-shadow:0 4px 20px rgba(0,200,83,.25)}
+</style>
+<script>
+function organizeSite(){
+const nav=document.createElement("div");nav.id="topNav";nav.innerHTML=`<a href="#secTournaments">🏆 Tournaments</a><a href="#secFixtures">⚔️ Fixtures</a><a href="#secPlayers">👥 Players</a>`+(myName=="Smarty0665"?`<a href="#secAdmin">🔐 Admin</a>`:"");document.body.prepend(nav);
+const hero=document.createElement("div");hero.id="hero";hero.innerHTML=`<h1>⚽ Smart eFootball Arena 🏆</h1><p style="font-size:19px">Barka da zuwa Website dinmu!</p><p>By <b>Smarty0665</b> 👑</p>`;nav.after(hero);
+const heads=[...document.querySelectorAll("h1,h2")];
+function moveBox(words,id){const h=heads.find(x=>words.some(w=>x.textContent.includes(w)));if(!h)return;let box=h;while(box.parentElement&&box.parentElement!=document.body)box=box.parentElement;box.id=id;box.classList.add("card");document.body.appendChild(box)}
+moveBox(["All Tournaments","Tournaments"],"secTournaments");
+moveBox(["Fixtures"],"secFixtures");
+moveBox(["Players","Registered"],"secPlayers");
+const admin=document.createElement("div");admin.id="secAdmin";admin.innerHTML=`<h2 style="text-align:center;color:#ff9800">🔐 Admin Panel</h2>`;document.body.appendChild(admin);
+heads.filter(h=>["Create Tournament","Add Player","Submit Result","Admin"].some(w=>h.textContent.includes(w))).forEach(h=>{let box=h;while(box.parentElement&&box.parentElement!=document.body)box=box.parentElement;box.classList.add("card");admin.appendChild(box)});
+if(myName!="Smarty0665")admin.style.display="none";
+}
+setTimeout(organizeSite,8500);
+</script>
