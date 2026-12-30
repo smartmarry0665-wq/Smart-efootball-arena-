@@ -112,3 +112,7 @@ async function joinT(name){if(!me){alert("Login first");return}const{data:t}=awa
 async function fixChallenge(){const{data}=await db.from("profiles").select("username");document.querySelectorAll("*").forEach(e=>{if(e.children.length==0&&e.textContent.trim()=="Loading...")e.innerHTML=data&&data.length?data.map(p=>"⚔️ "+p.username+" <button onclick=\"alert('Challenge sent to "+p.username+"')\">CHALLENGE</button>").join("<br><br>"):"No players yet"})}
 setTimeout(fixChallenge,2000);
 </script>
+<script>
+async function fixChallenge2(){const{data}=await db.from("tournament_players").select("username");const names=[...new Set((data||[]).map(p=>p.username))];document.querySelectorAll("*").forEach(e=>{if(e.children.length==0&&(e.textContent.trim()=="No players yet"||e.textContent.trim()=="Loading..."))e.innerHTML=names.length?names.map(n=>"⚔️ "+n+" <button onclick=\"alert('Challenge sent to "+n+"')\">CHALLENGE</button>").join("<br><br>"):"No players yet"});document.querySelectorAll("h2").forEach(h=>{if(h.textContent.includes("Tournament Players")){h.parentElement.style.cssText="background:#111;border:2px solid #00c853;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2"}})}
+setTimeout(fixChallenge2,2500);
+</script>
