@@ -93,3 +93,6 @@ checkUser();async function joinT(name){if(!me){alert("Login first");return}const
 async function showJoined(){if(!me)return;const{data}=await db.from("tournament_players").select("tournaments(name)").eq("player_id",me.id);if(data&&data.length)tMsg.textContent="🏆 You joined: "+data.map(x=>x.tournaments.name).join(", ")}
 setTimeout(showJoined,2000);
 </script></body></html>
+<script>
+async function joinT(name){if(!me){alert("Login first");return}const{data:t}=await db.from("tournaments").select("id,name").ilike("name","%"+name.split(" ")[0]+"%").single();if(!t){tMsg.textContent="Tournament not found: "+name;return}const{error}=await db.from("tournament_players").insert({tournament_id:t.id,player_id:me.id,username:myName});tMsg.textContent=error?error.message:"✅ "+myName+", you joined "+t.name;showJoined()}
+</script>
