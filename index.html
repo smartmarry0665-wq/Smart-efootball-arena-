@@ -96,3 +96,8 @@ setTimeout(showJoined,2000);
 <script>
 async function joinT(name){if(!me){alert("Login first");return}const{data:t}=await db.from("tournaments").select("id,name").ilike("name","%"+name.split(" ")[0]+"%").single();if(!t){tMsg.textContent="Tournament not found: "+name;return}const{error}=await db.from("tournament_players").insert({tournament_id:t.id,player_id:me.id,username:myName});tMsg.textContent=error?error.message:"✅ "+myName+", you joined "+t.name;showJoined()}
 </script>
+<script>
+const box=document.createElement("div");box.innerHTML="<h2>👥 Tournament Players</h2><div id='plist'>Loading...</div>";document.body.appendChild(box);
+async function loadPlayers(){const{data}=await db.from("tournament_players").select("username,tournaments(name)");plist.innerHTML=data&&data.length?data.map(p=>"🏆 "+p.tournaments.name+" - "+p.username).join("<br>"):"No players yet"}
+loadPlayers();setInterval(loadPlayers,5000);
+</script>
