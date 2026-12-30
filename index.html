@@ -1,101 +1,114 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SMART eFOOTBALL ARENA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-background:#0b1210;
-color:white;
-font-family:Arial,sans-serif;
-}
-header{
-background:#14251c;
-padding:20px;
-text-align:center;
-border-bottom:2px solid #35d07f;
-}
-header h2{color:#35d07f}
-.hero{
-text-align:center;
-padding:65px 15px;
-}
-.hero h1{font-size:38px}
-.hero span{color:#35d07f}
-.hero p{color:#aaa;line-height:1.7}
-button{
-background:#35d07f;
-color:#092016;
-border:0;
-padding:14px 25px;
-border-radius:8px;
-font-weight:bold;
-}
-.cards{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:15px;
-padding:15px;
-}
-.card{
-background:#192820;
-padding:22px 10px;
-border-radius:12px;
-text-align:center;
-}
-.card h3{color:#35d07f}
-footer{
-text-align:center;
-padding:30px;
-color:#aaa;
-}
+body{margin:0;background:#0b1210;color:white;font-family:Arial,sans-serif}
+header{background:#14251c;padding:20px;text-align:center;border-bottom:3px solid #20c997}
+.logo{font-size:32px;font-weight:bold;color:#20c997}
+.tagline{color:#cbd5d1;margin-top:5px}
+nav{background:#101a15;padding:15px;text-align:center}
+nav a{color:white;text-decoration:none;margin:0 12px;font-weight:bold}
+nav a:hover{color:#20c997}
+.hero{text-align:center;padding:70px 20px;background:linear-gradient(135deg,#0b1210,#153d2b)}
+.hero h1{font-size:48px;margin-bottom:15px}
+.hero span{color:#20c997}
+.hero p{font-size:20px;color:#d7e0dc}
+button{background:#20c997;color:#07110d;border:none;padding:15px 30px;font-size:18px;font-weight:bold;border-radius:30px;cursor:pointer;margin:5px}
+button:hover{background:#35e0b2}
+input{display:block;width:90%;max-width:350px;margin:10px auto;padding:14px;border-radius:25px;border:1px solid #20c997;background:#101a15;color:white;font-size:16px}
+#msg{color:#20c997;font-weight:bold;min-height:24px}
+.section{padding:50px 20px;text-align:center}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.card{background:#14251c;width:280px;padding:25px;border-radius:15px;border:1px solid #245c43}
+.card h3{color:#20c997}
+footer{background:#080d0b;text-align:center;padding:25px;color:#9fb3aa}
 </style>
 </head>
 <body>
-
 <header>
-<h2>⚽ SMART eFOOTBALL ARENA</h2>
+<div class="logo">⚽ SMART eFOOTBALL ARENA</div>
+<div class="tagline">Compete. Dominate. Become a Champion.</div>
 </header>
-
-<div class="hero">
-<h1>COMPETE. <span>WIN.</span><br>DOMINATE.</h1>
-<p>Welcome to Smart eFootball Arena.<br>
-Join tournaments and become a champion.</p>
-<button onclick="alert('Welcome to SMART ARENA!')">
-JOIN THE ARENA
-</button>
+<nav>
+<a href="#">Home</a><a href="#">Tournaments</a><a href="#">Leaderboard</a><a href="#">Matches</a><a href="#">Community</a>
+</nav>
+<section class="hero">
+<h1>WELCOME TO THE <span>ARENA</span></h1>
+<p>Join exciting eFootball tournaments, challenge top players and prove your skills.</p>
+<div id="authBox">
+<input id="username" placeholder="Username (for sign up)">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signUp()">JOIN THE ARENA</button>
+<button onclick="signIn()">LOGIN</button>
 </div>
-
+<div id="userBox" style="display:none">
+<p id="welcome"></p>
+<button onclick="signOut()">LOGOUT</button>
+</div>
+<p id="msg"></p>
+</section>
+<section class="section">
+<h2>🔥 Arena Features</h2>
 <div class="cards">
-<div class="card">
-<h3>🏆</h3>
-<h3>Tournaments</h3>
-<p>Join competitions</p>
+<div class="card"><h3>🏆 Tournaments</h3><p>Participate in competitive eFootball tournaments and win amazing rewards.</p></div>
+<div class="card"><h3>⚔️ Head-to-Head Matches</h3><p>Challenge players from different places and test your skills.</p></div>
+<div class="card"><h3>📊 Leaderboard</h3><p>Track rankings, victories and the best players in the arena.</p></div>
 </div>
-<div class="card">
-<h3>📅</h3>
-<h3>Fixtures</h3>
-<p>View match schedules</p>
-</div>
-<div class="card">
-<h3>🥇</h3>
-<h3>Rankings</h3>
-<p>Top players</p>
-</div>
-<div class="card">
-<h3>👥</h3>
-<h3>Community</h3>
-<p>Meet other players</p>
-</div>
-</div>
+</section>
+<footer>© 2026 Smart eFootball Arena. All rights reserved.</footer>
+<script>
+const supabaseClient = supabase.createClient(
+  "https://xkpcqactqnpihvnqekwy.supabase.co",
+  "sb_publishable_HNUsKrVhV2qZgeVHqoOKeg_RVnImbo4"
+);
+const msg = document.getElementById("msg");
 
-<footer>
-SMART eFOOTBALL ARENA © 2026
-</footer>
-
+async function savePlayer(user, username){
+  if(!user || !username) return;
+  await supabaseClient.from("players").upsert({id:user.id, username:username});
+}
+async function signUp(){
+  const username=document.getElementById("username").value.trim();
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(!username||!email||!password){msg.textContent="Fill username, email and password";return;}
+  msg.textContent="Creating account...";
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  if(error){msg.textContent=error.message;return;}
+  await savePlayer(data.user,username);
+  msg.textContent="Account created! You are in the Arena 🎉";
+  checkUser();
+}
+async function signIn(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  msg.textContent="Logging in...";
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error){msg.textContent=error.message;return;}
+  msg.textContent="Welcome back! 🎉";
+  checkUser();
+}
+async function signOut(){
+  await supabaseClient.auth.signOut();
+  checkUser();
+}
+async function checkUser(){
+  const {data}=await supabaseClient.auth.getUser();
+  const user=data.user;
+  document.getElementById("authBox").style.display=user?"none":"block";
+  document.getElementById("userBox").style.display=user?"block":"none";
+  if(user){
+    const {data:player}=await supabaseClient.from("players").select("username").eq("id",user.id).single();
+    document.getElementById("welcome").textContent="Welcome, "+(player?player.username:user.email)+" ⚽";
+  }
+}
+checkUser();
+</script>
 </body>
 </html>
