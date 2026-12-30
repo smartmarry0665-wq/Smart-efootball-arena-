@@ -134,3 +134,18 @@ async function approve(id,s){await db.from("match_results").update({status:s}).e
 async function loadResults(){const{data}=await db.from("match_results").select("*").order("created_at",{ascending:false}).limit(10);results.innerHTML="<h3>Recent Results</h3>"+(data||[]).map(r=>`<p><b>${r.username}</b> ${r.my_score} - ${r.opponent_score} <b>${r.opponent}</b> (${r.status=="approved"?"✅ approved":r.status=="rejected"?"❌ rejected":"⏳ pending"})<br><img src="${r.screenshot_url}" style="width:200px;border-radius:10px">${myName=="Smarty0665"&&r.status=="pending"?`<br><button onclick="approve('${r.id}','approved')">✅ APPROVE</button> <button onclick="approve('${r.id}','rejected')">❌ REJECT</button>`:""}</p>`).join("")}
 setTimeout(loadResults,4500);
 </script>
+<script>
+function adminForm(){if(myName!="Smarty0665")return;const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid red;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";d.innerHTML=`<h2>🛠️ Admin: Create Tournament</h2>
+<input id="tname" placeholder="Tournament name e.g. Kano League"><br>
+<select id="ttype"><option>League</option><option>Champions League</option><option>Knockout Cup</option><option>Friendly Cup</option></select><br>
+<label>⏱️ Match Time</label> <select id="ttime"><option>6 Minutes</option><option>8 Minutes</option><option>10 Minutes</option><option>15 Minutes</option></select><br>
+<label>🌤️ Condition</label> <select id="tcond"><option>Normal</option><option>Random</option><option>Excellent</option><option>Good</option></select><br>
+<label>⏰ Extra Time</label> <select id="textra"><option>Off</option><option>On</option></select>
+<label>🎯 Penalties</label> <select id="tpen"><option>Off</option><option>On</option></select><br>
+<input id="tmax" type="number" placeholder="Max players e.g. 16"><br>
+<button onclick="createT()">🏆 CREATE TOURNAMENT</button><p id="aMsg"></p><div id="tlist"></div>`;document.body.appendChild(d);listT()}
+async function createT(){if(!tname.value){aMsg.textContent="⚠️ Sa sunan tournament";return}const{error}=await db.from("tournaments").insert({name:tname.value,type:ttype.value,match_time:ttime.value,condition:tcond.value,extra_time:textra.value,penalties:tpen.value,max_players:+tmax.value||16});aMsg.textContent=error?"❌ "+error.message:"✅ An kirkiri "+tname.value;listT()}
+async function listT(){const{data}=await db.from("tournaments").select("*").order("id",{ascending:false});tlist.innerHTML="<h3>All Tournaments</h3>"+(data||[]).map(t=>`<p style="border-top:1px solid #333;padding:10px"><b>🏆 ${t.name}</b><br>${t.type||""} | ⏱️ ${t.match_time||"-"} | 🌤️ ${t.condition||"-"}<br>Extra: ${t.extra_time||"-"} | Penalties: ${t.penalties||"-"} | Max: ${t.max_players||"-"}<br><button onclick="joinById('${t.id}','${t.name}')">JOIN</button></p>`).join("")}
+async function joinById(id,name){if(!me){alert("Login first");return}const{error}=await db.from("tournament_players").insert({tournament_id:id,player_id:me.id,username:myName});alert(error?"⚠️ Already joined "+name:"✅ You joined "+name);showJoined();loadPlayers()}
+setTimeout(adminForm,5500);
+</script>
