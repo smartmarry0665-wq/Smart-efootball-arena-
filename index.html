@@ -119,4 +119,7 @@ setTimeout(fixChallenge2,2500);
 <script>
 async function dashboard(){if(!me)return;const{data}=await db.from("tournament_players").select("tournament_id").eq("player_id",me.id);const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid #00c853;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2";d.innerHTML="<h2>👤 My Dashboard</h2><p style='font-size:22px'><b>"+myName+"</b></p><p>🏆 Tournaments Joined: <b>"+(data?data.length:0)+"</b></p><p>✅ Wins: <b>0</b> &nbsp; ❌ Losses: <b>0</b></p><p>⭐ Points: <b>0</b> &nbsp; 📊 Rank: <b>-</b></p>";document.body.appendChild(d)}
 setTimeout(dashboard,3000);
+</script><script>
+async function leaderboard(){const{data}=await db.from("tournament_players").select("username");const c={};(data||[]).forEach(p=>c[p.username]=(c[p.username]||0)+1);const list=Object.entries(c).sort((a,b)=>b[1]-a[1]);const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid gold;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2";d.innerHTML="<h2>🏅 Leaderboard</h2>"+list.map((p,i)=>"<p style='font-size:19px'>"+(i==0?"🥇":i==1?"🥈":i==2?"🥉":(i+1)+".")+" <b>"+p[0]+"</b> — "+p[1]+" tournaments</p>").join("");document.body.appendChild(d)}
+setTimeout(leaderboard,3500);
 </script>
