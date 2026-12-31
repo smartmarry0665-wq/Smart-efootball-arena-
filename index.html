@@ -466,3 +466,27 @@ notifyMsg.textContent=error?"❌ "+error.message:"✅ An tura sanarwa ga kowa";
 if(!error)document.getElementById("notifyText").value="";
 }
 </script>
+<script>
+async function showAllNotify(){
+const old=document.getElementById("allNotifyPanel");if(old){old.remove();return}
+const d=document.createElement("div");d.id="allNotifyPanel";
+d.style.cssText="position:fixed;bottom:80px;left:12px;right:12px;z-index:999999;background:#0a0a0a;border:2px solid #00c853;border-radius:16px;padding:18px;max-height:65vh;overflow:auto;text-align:left";
+d.innerHTML="<h3 style='text-align:center'>🔔 Notifications</h3><div id='allNotifyList'>Loading...</div>";
+document.body.appendChild(d);
+const{data,error}=await db.from("notifications").select("*").order("id",{ascending:false}).limit(30);
+if(error){allNotifyList.innerHTML="❌ "+error.message;return}
+if(!data.length){allNotifyList.innerHTML="Babu notification tukuna";return}
+allNotifyList.innerHTML=data.map(n=>"<div style='background:#161616;border-left:4px solid #00c853;border-radius:8px;padding:12px;margin:8px 0'>📢 "+(n.message||n.text||n.title||"")+"</div>").join("");
+}
+setInterval(()=>{
+document.querySelectorAll("button").forEach(b=>{
+if(b.dataset.notifyFixed)return;
+if(b.textContent.includes("Notification")||b.textContent.trim()=="🔔"){
+b.dataset.notifyFixed="1";b.onclick=e=>{e.stopPropagation();showAllNotify()};
+}
+});
+document.querySelectorAll("a").forEach(a=>{
+if(a.parentElement){a.parentElement.style.display="flex";a.parentElement.style.flexWrap="wrap";a.parentElement.style.justifyContent="center"}
+});
+},800);
+</script>
