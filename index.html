@@ -377,3 +377,44 @@ notifList2.innerHTML=error?"❌ "+error.message:(data.length?data.map(n=>"<div s
 };
 document.body.appendChild(nb);
 </script>
+</script>
+<script>
+const bb=document.createElement("button");
+bb.textContent="🏆 Bracket";
+bb.style.cssText="position:fixed;bottom:20px;right:20px;z-index:99999;font-size:18px;padding:15px;border-radius:30px;background:#ff9800;color:#fff;border:none";
+bb.onclick=showBracket;
+document.body.appendChild(bb);
+async function showBracket(){
+const old=document.getElementById("bracketPanel");if(old){old.remove();return}
+const d=document.createElement("div");d.id="bracketPanel";
+d.style.cssText="position:fixed;bottom:90px;right:20px;z-index:99999;background:#111;border:2px solid #ff9800;border-radius:15px;padding:20px;width:85%;max-width:420px;max-height:75vh;overflow:auto;line-height:2;text-align:center";
+d.innerHTML="<h2>🏆 Bracket</h2><div id='bracketList'>Loading...</div>";
+document.body.appendChild(d);
+loadBracket();
+}
+async function loadBracket(){
+const{data,error}=await db.from("bracket").select("*").order("id");
+if(error){bracketList.innerHTML="❌ "+error.message;return}
+const s1=data.find(x=>x.stage=="semi1"),s2=data.find(x=>x.stage=="semi2"),f=data.find(x=>x.stage=="final");
+const win=m=>m.score1==null||m.score2==null?"":(m.score1>m.score2?m.player1:m.score2>m.score1?m.player2:"Draw");
+const champ=f.score1!=null&&f.score2!=null&&f.score1!=f.score2?win(f):"";
+const isAdmin=myName&&myName.toLowerCase()=="smarty0665";
+bracketList.innerHTML=
+"<h3>⚔️ Semi Final 1</h3>"+(s1.player1||"TBD")+" <b>"+(s1.score1??"-")+" - "+(s1.score2??"-")+"</b> "+(s1.player2||"TBD")+
+"<h3>⚔️ Semi Final 2</h3>"+(s2.player1||"TBD")+" <b>"+(s2.score1??"-")+" - "+(s2.score2??"-")+"</b> "+(s2.player2||"TBD")+
+"<h3>🏆 Final</h3>"+(f.player1||win(s1)||"TBD")+" <b>"+(f.score1??"-")+" - "+(f.score2??"-")+"</b> "+(f.player2||win(s2)||"TBD")+
+(champ?"<h2>👑 Champion: "+champ+"</h2>":"")+
+(isAdmin?"<hr><h3>Admin: Semi 1</h3><input id='bs1p1' placeholder='Player 1' value='"+(s1.player1||"")+"'><input id='bs1p2' placeholder='Player 2' value='"+(s1.player2||"")+"'><input id='bs1s1' type='number' placeholder='Score 1'><input id='bs1s2' type='number' placeholder='Score 2'>"+
+"<h3>Admin: Semi 2</h3><input id='bs2p1' placeholder='Player 1' value='"+(s2.player1||"")+"'><input id='bs2p2' placeholder='Player 2' value='"+(s2.player2||"")+"'><input id='bs2s1' type='number' placeholder='Score 1'><input id='bs2s2' type='number' placeholder='Score 2'>"+
+"<h3>Admin: Final Score</h3><input id='bfs1' type='number' placeholder='Score 1'><input id='bfs2' type='number' placeholder='Score 2'><br><button onclick='saveBracket()'>💾 SAVE BRACKET</button><p id='bracketMsg'></p>":"");
+}
+async function saveBracket(){
+await db.from("bracket").update({player1:bs1p1.value,player2:bs1p2.value,score1:bs1s1.value==""?null:+bs1s1.value,score2:bs1s2.value==""?null:+bs1s2.value}).eq("stage","semi1");
+await db.from("bracket").update({player1:bs2p1.value,player2:bs2p2.value,score1:bs2s1.value==""?null:+bs2s1.value,score2:bs2s2.value==""?null:+bs2s2.value}).eq("stage","semi2");
+const w1=bs1s1.value==""?"":(+bs1s1.value>+bs1s2.value?bs1p1.value:bs1p2.value);
+const w2=bs2s1.value==""?"":(+bs2s1.value>+bs2s2.value?bs2p1.value:bs2p2.value);
+await db.from("bracket").update({player1:w1,player2:w2,score1:bfs1.value==""?null:+bfs1.value,score2:bfs2.value==""?null:+bfs2.value}).eq("stage","final");
+bracketMsg.textContent="✅ An save bracket";
+setTimeout(loadBracket,1000);
+}
+</script>
