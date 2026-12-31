@@ -268,3 +268,18 @@ document.querySelectorAll("button").forEach(b=>{if(["GENERATE FIXTURES","CREATE 
 }
 setInterval(enforceAdmin,1500);
 </script>
+<script>
+async function announcementBox(){
+const d=document.createElement("div");d.className="card";
+d.style.cssText="background:#111;border:2px solid #03a9f4;border-radius:15px;padding:20px;margin:20px auto;text-align:center;line-height:2.2;max-width:700px";
+const isAdmin=(typeof myName!="undefined"&&myName&&myName.toLowerCase()=="smarty0665");
+d.innerHTML=`<h2>📢 Sanarwa / Hukuncin Admin</h2><div id="anList">Loading...</div>`+(isAdmin?`<hr><input id="anTitle" placeholder="Title e.g. Hukunci: Mannnn vs Sorry" style="width:85%"><br><textarea id="anMsg" placeholder="Rubuta sanarwar a nan..." rows="3" style="width:85%;padding:12px;border-radius:10px;background:#1a1a1a;color:#fff;border:1px solid #444;font-size:16px"></textarea><br><button onclick="postAnnouncement()">📢 WALLAFA SANARWA</button><p id="anMsg2"></p>`:"");
+const hero=document.getElementById("hero");
+hero?hero.after(d):document.body.appendChild(d);
+if(hero&&document.getElementById("secTournaments"))d.style.display=hero.style.display;
+loadAnnouncements();
+}
+async function loadAnnouncements(){
+const{data}=await db.from("announcements").select("*").order("created_at",{ascending:false});
+const isAdmin=(typeof myName!="undefined"&&myName&&myName.toLowerCase()=="smarty0665");
+anList.innerHTML=data&&data.length?data.map(a=>`<div style="border-top:1px solid #333;padding:12px;text-align:left"><b>📢 ${a.title}</b><br>${a.message}<br><small>${new Date(a.created_at).toLocaleString()}</small>${isAdmin?`<br><button onclick="deleteAnnouncement(${a.id})">
