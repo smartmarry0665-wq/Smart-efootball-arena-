@@ -94,3 +94,4 @@ app.innerHTML=(isAdmin()?`<div class="card"><h3>✍️ Rubuta Sanarwa</h3><texta
 async function sendN(){await db.from("notifications").insert({message:nt.value});notify()}
 home();
 </script></body></html>
+<button onclick="deleteNotification('${n.id}')" style="background:#c0392b;color:#fff;border:none;padding:6px 12px;border-radius:8px;">🗑 GOGE</button>
