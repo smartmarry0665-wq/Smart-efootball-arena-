@@ -246,3 +246,25 @@ document.querySelectorAll("button").forEach(b=>{if(["GENERATE FIXTURES","CREATE 
 setTimeout(fixSections,10200);
 setInterval(enforceAdmin,2000);
 </script>
+<script>
+function enforceAdmin(){
+const name=(typeof myName!="undefined"&&myName?myName:"").toLowerCase();
+const isAdmin=name=="smarty0665";
+const a=document.getElementById("secAdmin");
+const fx=document.getElementById("fxAdmin");
+if(isAdmin){
+if(fx)fx.style.display="block";
+const tabs=document.getElementById("tabs");
+if(tabs&&![...tabs.querySelectorAll("button")].some(b=>b.textContent.includes("Admin"))){
+const btn=document.createElement("button");btn.textContent="🔐 Admin";btn.onclick=()=>showSec("secAdmin",btn);tabs.appendChild(btn);
+}
+document.querySelectorAll("button").forEach(b=>{if(["GENERATE FIXTURES","CREATE TOURNAMENT","ADD PLAYER","SAVE RESULT"].some(x=>b.textContent.includes(x)))b.style.display=""});
+}else{
+if(a)a.style.display="none";
+if(fx)fx.style.display="none";
+document.querySelectorAll("#tabs button").forEach(b=>{if(b.textContent.includes("Admin"))b.remove()});
+document.querySelectorAll("button").forEach(b=>{if(["GENERATE FIXTURES","CREATE TOURNAMENT","ADD PLAYER","SAVE RESULT"].some(x=>b.textContent.includes(x)))b.style.display="none"});
+}
+}
+setInterval(enforceAdmin,1500);
+</script>
