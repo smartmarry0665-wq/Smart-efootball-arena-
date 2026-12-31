@@ -310,3 +310,18 @@ async function loadVip(){
 const{data}=await db.from("tournaments").select("*").not("entry_fee","is",null);
 vipList.innerHTML=data&&data.length?data.map(t=>`<div style="border-top:1px solid #333;padding:12px">👑 <b>${t.name}</b><br>💰 Entry Fee: <b>₦${t.entry_fee}</b><br>🏦 ${t.account_details||""}</div>`).join(""):"Babu gasa mai kudi tukuna";
 vipT.innerHTML=data&&data.length?data.map(t=>`<option value="${t.id}|${t.name}|${t.entry
+<script>
+setTimeout(()=>{
+const old=document.getElementById("vipCreateFix");if(old)old.remove();
+const d=document.createElement("div");d.id="vipCreateFix";
+d.style.cssText="background:#111;border:2px solid gold;border-radius:15px;padding:20px;margin:20px auto;text-align:center;line-height:2.2;max-width:700px";
+d.innerHTML=`<h2>👑 Admin: Create VIP Tournament</h2><p>Logged in as: <b>${typeof myName!="undefined"?myName:"babu suna"}</b></p><input id="vipName2" placeholder="Tournament name"><br><input id="vipFee2" placeholder="Entry fee e.g. 1000"><br><input id="vipAccount2" placeholder="Account: Bank - Number - Name" style="width:85%"><br><input id="vipMax2" type="number" placeholder="Max players e.g. 16"><br><button onclick="createVip2()">👑 CREATE VIP TOURNAMENT</button><p id="vipAdminMsg2"></p>`;
+document.body.prepend(d);
+},12000);
+async function createVip2(){
+const{error}=await db.from("tournaments").insert({name:vipName2.value,type:"League",match_time:"6 Minutes",condition:"Normal",max_players:+vipMax2.value||16,entry_fee:vipFee2.value,account_details:vipAccount2.value});
+vipAdminMsg2.textContent=error?"❌ "+error.message:"✅ An kirkiri VIP tournament: "+vipName2.value;
+if(typeof loadVip=="function")loadVip();
+if(typeof loadTournaments=="function")loadTournaments();
+}
+</script>
