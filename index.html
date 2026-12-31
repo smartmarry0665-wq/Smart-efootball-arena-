@@ -362,3 +362,18 @@ notifTitle.value="";notifMsg.value="";loadNotif();
 }
 setTimeout(notifBox,13000);
 </script>
+<script>
+const nb=document.createElement("button");
+nb.textContent="🔔 Notification";
+nb.style.cssText="position:fixed;bottom:20px;left:20px;z-index:99999;font-size:18px;padding:15px;border-radius:30px;background:#03a9f4;color:#fff;border:none";
+nb.onclick=async()=>{
+const old=document.getElementById("notifPanel2");if(old){old.remove();return}
+const d=document.createElement("div");d.id="notifPanel2";
+d.style.cssText="position:fixed;bottom:90px;left:20px;z-index:99999;background:#111;border:2px solid #03a9f4;border-radius:15px;padding:20px;width:85%;max-width:400px;max-height:70vh;overflow:auto;line-height:2;text-align:center";
+d.innerHTML="<h2>🔔 Notifications</h2><div id='notifList2'>Loading...</div>";
+document.body.appendChild(d);
+const{data,error}=await db.from("notifications").select("*").or("username.eq."+myName+",username.eq.ALL").order("created_at",{ascending:false});
+notifList2.innerHTML=error?"❌ "+error.message:(data.length?data.map(n=>"<div style='border-top:1px solid #333;padding:10px;text-align:left'><b>"+n.title+"</b><br>"+n.message+"</div>").join(""):"Babu notification tukuna");
+};
+document.body.appendChild(nb);
+</script>
