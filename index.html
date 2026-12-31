@@ -418,3 +418,9 @@ bracketMsg.textContent="✅ An save bracket";
 setTimeout(loadBracket,1000);
 }
 </script>
+<script>
+document.querySelectorAll("button").forEach(b=>{
+if(b.textContent.includes("Bracket")){b.style.bottom="110px";b.style.right="15px"}
+if(b.textContent.includes("Notification")){b.style.bottom="110px";b.style.left="15px"}
+});
+</script>
