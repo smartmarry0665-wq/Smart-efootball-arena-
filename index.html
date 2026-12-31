@@ -440,3 +440,29 @@ if(b.textContent.includes("Notification")){b.style.cssText="position:fixed;botto
 if(b.textContent.includes("Bracket")){b.style.cssText="position:fixed;bottom:15px;right:12px;z-index:99999;font-size:14px;padding:12px 16px;background:#ff9800"}
 });
 </script>
+<script>
+setInterval(()=>{
+if(!window.myName&&typeof myName=="undefined")return;
+const n=typeof myName!="undefined"?myName:"";
+if(n.toLowerCase()!="smarty0665")return;
+if(document.getElementById("adminNotifyBtn"))return;
+const b=document.createElement("button");
+b.id="adminNotifyBtn";b.textContent="✍️ Sanarwa";
+b.style.cssText="position:fixed;bottom:70px;left:12px;z-index:99999;background:#9c27b0;color:#fff;font-size:14px;padding:12px 16px;border-radius:25px;border:none";
+b.onclick=()=>{
+const old=document.getElementById("adminNotifyPanel");if(old){old.remove();return}
+const d=document.createElement("div");d.id="adminNotifyPanel";
+d.style.cssText="position:fixed;bottom:130px;left:12px;z-index:99999;background:#111;border:2px solid #9c27b0;border-radius:15px;padding:18px;width:85%;max-width:380px;text-align:center";
+d.innerHTML="<h3>✍️ Rubuta Sanarwa</h3><textarea id='notifyText' placeholder='Misali: Tournament zai fara karfe 8 na dare' style='width:90%;height:90px;border-radius:10px;padding:10px'></textarea><br><button onclick='sendNotify()'>📢 TURA SANARWA</button><p id='notifyMsg'></p>";
+document.body.appendChild(d);
+};
+document.body.appendChild(b);
+},1000);
+async function sendNotify(){
+const t=document.getElementById("notifyText").value.trim();
+if(!t){notifyMsg.textContent="Rubuta sanarwa tukuna";return}
+const{error}=await db.from("notifications").insert({message:t});
+notifyMsg.textContent=error?"❌ "+error.message:"✅ An tura sanarwa ga kowa";
+if(!error)document.getElementById("notifyText").value="";
+}
+</script>
