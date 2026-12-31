@@ -325,3 +325,40 @@ if(typeof loadVip=="function")loadVip();
 if(typeof loadTournaments=="function")loadTournaments();
 }
 </script>
+<script>
+async function notifBox(){
+const b=document.createElement("button");b.id="notifBtn";b.textContent="🔔";
+b.style.cssText="position:fixed;top:15px;right:15px;z-index:9999;font-size:22px;border-radius:50%;width:55px;height:55px";
+b.onclick=toggleNotif;document.body.appendChild(b);
+const d=document.createElement("div");d.id="notifPanel";
+d.style.cssText="display:none;position:fixed;top:80px;right:15px;z-index:9999;background:#111;border:2px solid #03a9f4;border-radius:15px;padding:20px;width:85%;max-width:400px;max-height:75vh;overflow:auto;line-height:2;text-align:center";
+const isAdmin=(typeof myName!="undefined"&&myName&&myName.toLowerCase()=="smarty0665");
+d.innerHTML=`<h2>🔔 Notifications</h2><div id="notifList">Loading...</div>`+(isAdmin?`<hr><h3>📤 Tura Notification (Admin)</h3><input id="notifTo" placeholder="Username ko ALL domin kowa" value="ALL"><br><input id="notifTitle" placeholder="Title"><br><textarea id="notifMsg" placeholder="Sako..." rows="3" style="width:85%;padding:12px;border-radius:10px;background:#1a1a1a;color:#fff;border:1px solid #444;font-size:16px"></textarea><br><button onclick="sendNotif()">📤 TURA</button><p id="notifSendMsg"></p>`:"");
+document.body.appendChild(d);
+loadNotif();
+setInterval(loadNotif,30000);
+}
+async function loadNotif(){
+if(typeof myName=="undefined"||!myName)return;
+const{data}=await db.from("notifications").select("*").or(`username.eq.${myName},username.eq.ALL`).order("created_at",{ascending:false});
+const unread=data?data.filter(n=>!n.is_read&&n.username==myName).length:0;
+notifBtn.textContent=unread?"🔔 "+unread:"🔔";
+notifList.innerHTML=data&&data.length?data.map(n=>`<div style="border-top:1px solid #333;padding:10px;text-align:left"><b>${n.is_read?"":"🔴 "}${n.title}</b><br>${n.message}<br><small>${new Date(n.created_at).toLocaleString()}</small></div>`).join(""):"Babu notification tukuna";
+}
+async function toggleNotif(){
+const p=document.getElementById("notifPanel");
+p.style.display=p.style.display=="none"?"block":"none";
+if(p.style.display=="block"){
+await loadNotif();
+await db.from("notifications").update({is_read:true}).eq("username",myName).eq("is_read",false);
+setTimeout(loadNotif,1000);
+}
+}
+async function sendNotif(){
+if(!notifTitle.value||!notifMsg.value){notifSendMsg.textContent="⚠️ Sa title da sako";return}
+const{error}=await db.from("notifications").insert({username:notifTo.value||"ALL",title:notifTitle.value,message:notifMsg.value});
+notifSendMsg.textContent=error?"❌ "+error.message:"✅ An tura notification";
+notifTitle.value="";notifMsg.value="";loadNotif();
+}
+setTimeout(notifBox,13000);
+</script>
