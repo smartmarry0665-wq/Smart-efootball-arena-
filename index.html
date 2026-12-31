@@ -219,3 +219,30 @@ function showSec(id,btn){sections.forEach(([s])=>{const e=document.getElementByI
 function modernDesign(){const old=document.getElementById("topNav");if(old)old.remove();const tabs=document.createElement("div");tabs.id="tabs";tabs.innerHTML=sections.filter(([s])=>document.getElementById(s)&&(s!="secAdmin"||myName=="Smarty0665")).map(([s,label])=>`<button onclick="showSec('${s}',this)">${label}</button>`).join("");document.body.prepend(tabs);showSec("hero",tabs.querySelector("button"))}
 setTimeout(modernDesign,9800);
 </script>
+<script>
+function fixSections(){
+const known=["tabs","hero","secTournaments","secFixtures","secTable","secFeedback","secPlayers","secAdmin"];
+[...document.body.children].forEach(el=>{
+if(el.tagName!="DIV"||known.includes(el.id))return;
+const t=el.textContent;
+let target="secPlayers";
+if(t.includes("Leaderboard"))target="secTable";
+else if(t.includes("Recent Results")||t.includes("My score"))target="secFixtures";
+else if(t.includes("Create Tournament")||t.includes("Add Player"))target="secAdmin";
+const box=document.getElementById(target);
+if(box){el.classList.add("card");box.appendChild(el)}else el.style.display="none";
+});
+enforceAdmin();
+}
+function enforceAdmin(){
+const isAdmin=(typeof myName!="undefined"&&myName=="Smarty0665");
+if(!isAdmin){
+const a=document.getElementById("secAdmin");if(a)a.style.display="none";
+const fx=document.getElementById("fxAdmin");if(fx)fx.style.display="none";
+document.querySelectorAll("#tabs button").forEach(b=>{if(b.textContent.includes("Admin"))b.remove()});
+document.querySelectorAll("button").forEach(b=>{if(["GENERATE FIXTURES","CREATE TOURNAMENT","ADD PLAYER","SAVE RESULT"].some(x=>b.textContent.includes(x)))b.style.display="none"});
+}
+}
+setTimeout(fixSections,10200);
+setInterval(enforceAdmin,2000);
+</script>
