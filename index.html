@@ -504,3 +504,29 @@ p.appendChild(x);
 });
 },500);
 </script>
+<style>
+body{background:linear-gradient(180deg,#071633,#030712)!important;color:#fff!important;font-family:Arial,sans-serif!important}
+button{background:#b6ff00!important;color:#000!important;font-weight:bold!important}
+a{color:#fff!important}
+</style>
+<script>
+if(!document.getElementById("smartHeader")){
+const h=document.createElement("div");h.id="smartHeader";
+h.style.cssText="position:sticky;top:0;z-index:99998;background:#071633;padding:12px 14px 0;text-align:left;box-shadow:0 2px 12px #000";
+h.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:20px'>👤 🔍 🔔</span><b style='font-size:22px'>⚽ SMART <span style=color:#b6ff00>ARENA</span></b></div><div id='smartTabs' style='display:flex;gap:18px;overflow-x:auto;padding:12px 2px;white-space:nowrap'></div>";
+document.body.prepend(h);
+const seen={};
+document.querySelectorAll("a").forEach(a=>{
+const t=a.textContent.trim();
+if(!t||seen[t.toLowerCase()])return;
+if(/home|tournament|player|leaderboard|community|dashboard|challenge/i.test(t)){
+seen[t.toLowerCase()]=1;
+a.style.cssText="color:#fff;font-weight:bold;font-size:14px;text-transform:uppercase;padding-bottom:6px;border-bottom:3px solid transparent";
+a.onclick=()=>{document.querySelectorAll("#smartTabs a").forEach(x=>x.style.borderBottom="3px solid transparent");a.style.borderBottom="3px solid #b6ff00"};
+smartTabs.appendChild(a);
+}
+});
+const first=document.querySelector("#smartTabs a");
+if(first)first.style.borderBottom="3px solid #b6ff00";
+}
+</script>
