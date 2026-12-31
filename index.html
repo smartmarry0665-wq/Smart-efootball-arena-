@@ -1,532 +1,96 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SMART eFOOTBALL ARENA</title>
+
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart eFootball Arena</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1210;color:#fff;font-family:Arial}
-header{background:#14251c;padding:20px;text-align:center;border-bottom:3px solid #20c997}
-.logo{font-size:30px;font-weight:bold;color:#20c997}.tagline{color:#cbd5d1}
-nav{background:#101a15;padding:14px;text-align:center;position:sticky;top:0}
-nav a{color:#fff;text-decoration:none;margin:0 10px;font-weight:bold;cursor:pointer}
-nav a:hover{color:#20c997}
-.hero{text-align:center;padding:55px 20px;background:linear-gradient(135deg,#0b1210,#153d2b)}
-.hero h1{font-size:44px}.hero span{color:#20c997}
-button{background:#20c997;color:#07110d;border:0;padding:14px 26px;font-size:16px;font-weight:bold;border-radius:30px;cursor:pointer;margin:5px}
-input,select{display:block;width:92%;max-width:360px;margin:10px auto;padding:14px;border-radius:25px;border:1px solid #20c997;background:#101a15;color:#fff}
-.section{padding:40px 18px;text-align:center;display:none}.section.active{display:block}
-.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
-.card{background:#14251c;width:290px;padding:24px;border-radius:15px;border:1px solid #245c43}
-.card h3{color:#20c997}
-.row{background:#14251c;max-width:560px;margin:10px auto;padding:16px;border-radius:12px;border:1px solid #245c43;display:flex;justify-content:space-between}
-#msg{color:#20c997;font-weight:bold}footer{background:#080d0b;text-align:center;padding:24px;color:#9fb3aa}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:linear-gradient(180deg,#071633,#030712);color:#fff;min-height:100vh}
+header{position:sticky;top:0;background:#071633;padding:14px;z-index:9;box-shadow:0 2px 12px #000}
+.top{display:flex;justify-content:space-between;align-items:center}.logo{font-size:21px;font-weight:bold}.logo span{color:#b6ff00}
+nav{display:flex;gap:16px;overflow-x:auto;padding-top:14px;white-space:nowrap}
+nav a{color:#cbd5e1;text-decoration:none;font-weight:bold;font-size:14px;padding-bottom:7px;cursor:pointer}
+nav a.active{color:#fff;border-bottom:3px solid #b6ff00}
+main{padding:16px;max-width:650px;margin:auto}.card{background:#0b1e42;border:1px solid #1e3a6e;border-radius:16px;padding:18px;margin:14px 0}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #1e3a6e;background:#050f26;color:#fff}
+button{background:#b6ff00;color:#000;border:none;border-radius:25px;padding:12px 20px;font-weight:bold;margin:6px 4px;cursor:pointer}
+button.alt{background:#1e3a6e;color:#fff}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{background:#b6ff00;color:#000;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:bold}
+small{color:#94a3b8}.score{font-size:22px;font-weight:bold;color:#b6ff00}
 </style></head><body>
-<header><div class="logo">⚽ SMART eFOOTBALL ARENA</div><div class="tagline">Compete. Dominate. Become a Champion.</div></header>
-<nav>
-<a onclick="show('home')">Home</a><a onclick="show('tournaments')">Tournaments</a><a onclick="show('leaderboard')">Leaderboard</a><a onclick="show('matches')">Matches</a><a onclick="show('dashboard')">Dashboard</a>
-</nav>
-
-<section id="home" class="hero">
-<h1>WELCOME TO THE <span>ARENA</span></h1>
-<p>Join exciting eFootball tournaments, challenge top players and prove your skills.</p>
-<div id="authBox">
-<input id="username" placeholder="Username (for sign up)">
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="signUp()">JOIN THE ARENA</button><button onclick="signIn()">LOGIN</button>
-</div>
-<div id="userBox" style="display:none"><p id="welcome"></p>
-<button onclick="show('dashboard')">ENTER DASHBOARD</button><button onclick="signOut()">LOGOUT</button></div>
-<p id="msg"></p>
-</section>
-
-<section id="dashboard" class="section"><h2>🎮 My Dashboard</h2><p id="dashInfo">Login first</p>
-<div class="cards">
-<div class="card"><h3>🏆 Tournaments</h3><p>Join a tournament and compete.</p><button onclick="show('tournaments')">OPEN</button></div>
-<div class="card"><h3>⚔️ Matches</h3><p>Challenge another player.</p><button onclick="show('matches')">OPEN</button></div>
-<div class="card"><h3>📊 Leaderboard</h3><p>See all Arena players.</p><button onclick="show('leaderboard')">OPEN</button></div>
-</div></section>
-
-<section id="tournaments" class="section"><h2>🏆 Tournaments</h2>
-<div class="cards">
-<div class="card"><h3>🔥 Weekend Cup</h3><p>16 Players • Knockout</p><button onclick="joinT('Weekend Cup')">JOIN</button></div>
-<div class="card"><h3>⚽ Champions League</h3><p>32 Players • Groups + Knockout</p><button onclick="joinT('Champions League')">JOIN</button></div>
-<div class="card"><h3>👑 King of Arena</h3><p>8 Players • Winner Takes All</p><button onclick="joinT('King of Arena')">JOIN</button></div>
-</div><p id="tMsg"></p></section>
-
-<section id="leaderboard" class="section"><h2>📊 Leaderboard</h2><div id="playersList">Loading players...</div>
-<button onclick="loadPlayers()">REFRESH</button></section>
-
-<section id="matches" class="section"><h2>⚔️ Challenge a Player</h2><div id="matchList">Loading...</div><p id="mMsg"></p></section>
-
-<footer>© 2026 Smart eFootball Arena</footer>
+<header><div class="top"><span id="who">👤 Ba ka yi login ba</span><span class="logo">⚽ SMART <span>ARENA</span></span></div>
+<nav><a class="active" onclick="tab('home',this)">HOME</a><a onclick="tab('tour',this)">TOURNAMENTS</a><a onclick="tab('players',this)">PLAYERS</a><a onclick="tab('board',this)">LEADERBOARD</a><a onclick="tab('notify',this)">🔔 NOTIFICATIONS</a></nav></header>
+<main id="app">Loading...</main>
 <script>
 const db=supabase.createClient("https://xkpcqactqnpihvnqekwy.supabase.co","sb_publishable_HNUsKrVhV2qZgeVHqoOKeg_RVnImbo4");
-const msg=document.getElementById("msg");let me=null,myName="";
-function show(id){document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-document.getElementById("home").style.display=id==="home"?"block":"none";
-if(id!=="home")document.getElementById(id).classList.add("active");
-if(id==="leaderboard"||id==="matches")loadPlayers();window.scrollTo(0,0);}
-async function signUp(){const u=username.value.trim(),e=email.value.trim(),p=password.value;
-if(!u||!e||!p){msg.textContent="Fill username, email and password";return;}
-const{data,error}=await db.auth.signUp({email:e,password:p});
-if(error){msg.textContent=error.message;return;}
-await db.from("players").upsert({id:data.user.id,username:u});
-msg.textContent="Account created 🎉";checkUser();}
-async function signIn(){const{error}=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
-msg.textContent=error?error.message:"Welcome back 🎉";checkUser();}
-async function signOut(){await db.auth.signOut();me=null;checkUser();show("home");}
-async function checkUser(){const{data}=await db.auth.getUser();me=data.user;
-authBox.style.display=me?"none":"block";userBox.style.display=me?"block":"none";
-if(me){const{data:pl}=await db.from("players").select("username").eq("id",me.id).single();
-myName=pl?pl.username:me.email;welcome.textContent="Welcome, "+myName+" ⚽";
-dashInfo.textContent="Player: "+myName+" | Email: "+me.email;}}
-async function loadPlayers(){const{data,error}=await db.from("players").select("username,created_at").order("created_at");
-if(error){playersList.textContent=error.message;return;}
-playersList.innerHTML=data.map((p,i)=>`<div class="row"><b>#${i+1} ${p.username}</b><span>⚽ Player</span></div>`).join("")||"No players yet";
-matchList.innerHTML=data.filter(p=>p.username!==myName).map(p=>`<div class="row"><b>${p.username}</b><button onclick="challenge('${p.username}')">CHALLENGE</button></div>`).join("")||"No other players yet. Invite your friends!";}
-function joinT(name){if(!me){alert("Login first");show("home");return;}
-tMsg.textContent="✅ "+myName+", you joined "+name+"!";}
-function challenge(name){if(!me){alert("Login first");show("home");return;}
-mMsg.textContent="⚔️ Challenge sent to "+name+"!";}
-checkUser();async function joinT(name){if(!me){alert("Login first");return}const{data:t}=await db.from("tournaments").select("id").eq("name",name).single();if(!t){tMsg.textContent="Tournament not found";return}const{error}=await db.from("tournament_players").insert({tournament_id:t.id,player_id:me.id,username:myName});tMsg.textContent=error?error.message:"✅ "+myName+", you joined "+name;showJoined()}
-async function showJoined(){if(!me)return;const{data}=await db.from("tournament_players").select("tournaments(name)").eq("player_id",me.id);if(data&&data.length)tMsg.textContent="🏆 You joined: "+data.map(x=>x.tournaments.name).join(", ")}
-setTimeout(showJoined,2000);
+let me=localStorage.getItem("arenaUser")||"";
+const isAdmin=()=>me.toLowerCase()=="smarty0665";
+const app=document.getElementById("app");
+function tab(t,el){document.querySelectorAll("nav a").forEach(a=>a.classList.remove("active"));el.classList.add("active");
+({home:home,tour:tour,players:players,board:board,notify:notify})[t]()}
+function head(){who.textContent=me?"👤 "+me:"👤 Ba ka yi login ba"}
+async function home(){head();
+if(!me){app.innerHTML=`<div class="card"><h2>⚽ Smart eFootball Arena</h2><p>Gasar eFootball ta al'ummarmu. Yi login ko kirkiro account.</p>
+<input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password"><input id="e" placeholder="eFootball ID / Nickname">
+<button onclick="login()">LOGIN</button><button class="alt" onclick="signup()">SIGN UP</button><p id="msg"></p></div>`;return}
+const{data}=await db.from("tournaments").select("*").order("id",{ascending:false}).limit(5);
+app.innerHTML=`<div class="card"><h2>Sannu, ${me} 👋</h2><p>Shirya gasa, shiga tournament, tura sakamako.</p><button class="alt" onclick="logout()">LOGOUT</button></div>
+<h3>🏆 Latest Tournaments</h3>`+(data.length?data.map(tCard).join(""):"<div class=card>Babu tournament tukuna</div>")}
+async function signup(){const{error}=await db.from("profiles").insert({username:u.value.trim(),password:p.value,ef_id:e.value.trim()});
+msg.textContent=error?"❌ "+error.message:"✅ An kirkiro account, yi login yanzu"}
+async function login(){const{data}=await db.from("profiles").select("*").ilike("username",u.value.trim()).eq("password",p.value).single();
+if(!data){msg.textContent="❌ Username ko password ba daidai ba";return}
+me=data.username;localStorage.setItem("arenaUser",me);home()}
+function logout(){me="";localStorage.removeItem("arenaUser");home()}
+function tCard(t){return `<div class="card"><div class="row"><h3>🏆 ${t.title}</h3><span class="badge">${t.status}</span></div>
+<small>${t.format} • Slots: ${t.slots} • Deadline: ${t.deadline||"-"}</small><p>${t.rules||""}</p>
+<button onclick="joinT(${t.id})">JOIN TOURNAMENT</button><button class="alt" onclick="viewT(${t.id},'${t.title}')">DUBA</button></div>`}
+async function tour(){const{data}=await db.from("tournaments").select("*").order("id",{ascending:false});
+app.innerHTML=(isAdmin()?`<div class="card"><h3>➕ Kirkiro Tournament (Admin)</h3>
+<input id="tt" placeholder="Sunan gasa"><select id="tf"><option>Knockout</option><option>League</option><option>Group + Playoffs</option></select>
+<input id="ts" type="number" placeholder="Slots, misali 8"><input id="td" placeholder="Deadline, misali 31 Dec 8pm">
+<textarea id="tr" placeholder="Rules"></textarea><button onclick="createT()">CREATE</button><p id="msg"></p></div>`:"")
++"<h3>🏆 Tournaments</h3>"+(data.length?data.map(tCard).join(""):"<div class=card>Babu tournament tukuna</div>")}
+async function createT(){const{error}=await db.from("tournaments").insert({title:tt.value,format:tf.value,slots:+ts.value,rules:tr.value,deadline:td.value});
+msg.textContent=error?"❌ "+error.message:"✅ An kirkiro tournament";setTimeout(tour,900)}
+async function joinT(id){if(!me){alert("Yi login tukuna");return}
+const{data:ex}=await db.from("participants").select("*").eq("tournament_id",id).ilike("username",me);
+if(ex.length){alert("Ka riga ka shiga wannan gasar");return}
+const{error}=await db.from("participants").insert({tournament_id:id,username:me});
+alert(error?"❌ "+error.message:"✅ Ka shiga, jiran admin ya approve")}
+async function viewT(id,title){const{data:ps}=await db.from("participants").select("*").eq("tournament_id",id);
+const{data:ms}=await db.from("matches").select("*").eq("tournament_id",id).order("id");
+app.innerHTML=`<h3>🏆 ${title}</h3><div class="card"><h4>👥 Participants</h4>`+
+(ps.length?ps.map(p=>`<div class="row"><span>${p.username}</span><span><span class="badge">${p.status}</span>
+${isAdmin()&&p.status=="pending"?`<button onclick="approve(${p.id},${id},'${title}')">APPROVE</button>`:""}</span></div>`).join(""):"Babu wanda ya shiga tukuna")+"</div>"+
+(isAdmin()?`<div class="card"><h4>⚔️ Kirkiro Match (Admin)</h4><input id="mr" placeholder="Round, misali Semi Final 1">
+<input id="m1" placeholder="Player 1"><input id="m2" placeholder="Player 2">
+<button onclick="createM(${id},'${title}')">CREATE MATCH</button></div>`:"")+
+"<h4>⚔️ Matches</h4>"+(ms.length?ms.map(m=>mCard(m,id,title)).join(""):"<div class=card>Babu match tukuna</div>")}
+async function approve(pid,tid,title){await db.from("participants").update({status:"approved"}).eq("id",pid);viewT(tid,title)}
+async function createM(tid,title){await db.from("matches").insert({tournament_id:tid,round:mr.value,player1:m1.value,player2:m2.value});viewT(tid,title)}
+function mCard(m,tid,title){const mine=me&&(me.toLowerCase()==m.player1.toLowerCase()||me.toLowerCase()==m.player2.toLowerCase());
+return `<div class="card"><small>${m.round} • ${m.status}</small>
+<div class="row"><b>${m.player1}</b><span class="score">${m.score1??"-"} : ${m.score2??"-"}</span><b>${m.player2}</b></div>
+${mine&&m.status=="pending"?`<div class="row"><input id="s1_${m.id}" type="number" placeholder="Score dinka"><input id="s2_${m.id}" type="number" placeholder="Score abokin"></div>
+<button onclick="submitScore(${m.id},${tid},'${title}')">TURA SAKAMAKO</button>`:""}
+${mine&&m.status=="submitted"&&m.submitted_by.toLowerCase()!=me.toLowerCase()?`<button onclick="confirmScore(${m.id},${tid},'${title}')">✅ CONFIRM</button>
+<button class="alt" onclick="dispute(${m.id},${tid},'${title}')">⚠️ DISPUTE</button>`:""}
+${isAdmin()&&m.status=="disputed"?`<button onclick="confirmScore(${m.id},${tid},'${title}')">ADMIN: TABBATAR</button>`:""}</div>`}
+async function submitScore(id,tid,title){await db.from("matches").update({score1:+document.getElementById("s1_"+id).value,score2:+document.getElementById("s2_"+id).value,status:"submitted",submitted_by:me}).eq("id",id);viewT(tid,title)}
+async function dispute(id,tid,title){await db.from("matches").update({status:"disputed"}).eq("id",id);viewT(tid,title)}
+async function confirmScore(id,tid,title){const{data:m}=await db.from("matches").select("*").eq("id",id).single();
+await db.from("matches").update({status:"confirmed"}).eq("id",id);
+const winner=m.score1>m.score2?m.player1:m.score2>m.score1?m.player2:null;
+if(winner){const{data:pr}=await db.from("profiles").select("*").ilike("username",winner).single();
+if(pr)await db.from("profiles").update({points:(pr.points||0)+3}).eq("id",pr.id)}
+viewT(tid,title)}
+async function players(){const{data}=await db.from("profiles").select("*").order("points",{ascending:false});
+app.innerHTML="<h3>👥 Players</h3>"+data.map(p=>`<div class="card"><div class="row"><b>👤 ${p.username}</b><span class="badge">${p.points||0} pts</span></div><small>eFootball: ${p.ef_id||"-"}</small></div>`).join("")}
+async function board(){const{data}=await db.from("profiles").select("*").order("points",{ascending:false});
+app.innerHTML="<h3>🥇 Leaderboard</h3>"+data.map((p,i)=>`<div class="card"><div class="row"><b>${i+1}. ${p.username}</b><span class="score">${p.points||0}</span></div></div>`).join("")}
+async function notify(){const{data}=await db.from("notifications").select("*").order("id",{ascending:false}).limit(30);
+app.innerHTML=(isAdmin()?`<div class="card"><h3>✍️ Rubuta Sanarwa</h3><textarea id="nt" placeholder="Sanarwa ga kowa"></textarea>
+<button onclick="sendN()">📢 TURA</button></div>`:"")+"<h3>🔔 Notifications</h3>"+
+(data.length?data.map(n=>`<div class="card">📢 ${n.message||""}</div>`).join(""):"<div class=card>Babu notification tukuna</div>")}
+async function sendN(){await db.from("notifications").insert({message:nt.value});notify()}
+home();
 </script></body></html>
-<script>
-async function joinT(name){if(!me){alert("Login first");return}const{data:t}=await db.from("tournaments").select("id,name").ilike("name","%"+name.split(" ")[0]+"%").single();if(!t){tMsg.textContent="Tournament not found: "+name;return}const{error}=await db.from("tournament_players").insert({tournament_id:t.id,player_id:me.id,username:myName});tMsg.textContent=error?error.message:"✅ "+myName+", you joined "+t.name;showJoined()}
-</script>
-<script>
-const box=document.createElement("div");box.innerHTML="<h2>👥 Tournament Players</h2><div id='plist'>Loading...</div>";document.body.appendChild(box);
-async function loadPlayers(){const{data}=await db.from("tournament_players").select("username,tournaments(name)");plist.innerHTML=data&&data.length?data.map(p=>"🏆 "+p.tournaments.name+" - "+p.username).join("<br>"):"No players yet"}
-loadPlayers();setInterval(loadPlayers,5000);
-</script>
-<script>
-async function joinT(name){if(!me){alert("Login first");return}const{data:t}=await db.from("tournaments").select("id,name").ilike("name","%"+name.split(" ")[0]+"%").single();if(!t){tMsg.textContent="Tournament not found";return}const{error}=await db.from("tournament_players").insert({tournament_id:t.id,player_id:me.id,username:myName});tMsg.textContent=error?"⚠️ Already joined "+t.name:"✅ "+myName+", you joined "+t.name;showJoined();loadPlayers()}
-</script>
-<script>
-async function joinT(name){if(!me){alert("Login first");return}const{data:t}=await db.from("tournaments").select("id,name").ilike("name","%"+name.split(" ")[0]+"%").single();if(!t){tMsg.textContent="Tournament not found";return}const{error}=await db.from("tournament_players").insert({tournament_id:t.id,player_id:me.id,username:myName});tMsg.textContent=error?"⚠️ Already joined "+t.name:"✅ "+myName+", you joined "+t.name;showJoined();loadPlayers()}
-</script>
-<style>#plist{line-height:2;font-size:18px}body>div:last-child{background:#111;border:2px solid #00c853;border-radius:15px;padding:20px;margin:20px;text-align:center}</style>
-<script>
-async function fixChallenge(){const{data}=await db.from("profiles").select("username");document.querySelectorAll("*").forEach(e=>{if(e.children.length==0&&e.textContent.trim()=="Loading...")e.innerHTML=data&&data.length?data.map(p=>"⚔️ "+p.username+" <button onclick=\"alert('Challenge sent to "+p.username+"')\">CHALLENGE</button>").join("<br><br>"):"No players yet"})}
-setTimeout(fixChallenge,2000);
-</script>
-<script>
-async function fixChallenge2(){const{data}=await db.from("tournament_players").select("username");const names=[...new Set((data||[]).map(p=>p.username))];document.querySelectorAll("*").forEach(e=>{if(e.children.length==0&&(e.textContent.trim()=="No players yet"||e.textContent.trim()=="Loading..."))e.innerHTML=names.length?names.map(n=>"⚔️ "+n+" <button onclick=\"alert('Challenge sent to "+n+"')\">CHALLENGE</button>").join("<br><br>"):"No players yet"});document.querySelectorAll("h2").forEach(h=>{if(h.textContent.includes("Tournament Players")){h.parentElement.style.cssText="background:#111;border:2px solid #00c853;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2"}})}
-setTimeout(fixChallenge2,2500);
-</script>
-<script>
-async function dashboard(){if(!me)return;const{data}=await db.from("tournament_players").select("tournament_id").eq("player_id",me.id);const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid #00c853;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2";d.innerHTML="<h2>👤 My Dashboard</h2><p style='font-size:22px'><b>"+myName+"</b></p><p>🏆 Tournaments Joined: <b>"+(data?data.length:0)+"</b></p><p>✅ Wins: <b>0</b> &nbsp; ❌ Losses: <b>0</b></p><p>⭐ Points: <b>0</b> &nbsp; 📊 Rank: <b>-</b></p>";document.body.appendChild(d)}
-setTimeout(dashboard,3000);
-</script><script>
-async function leaderboard(){const{data}=await db.from("tournament_players").select("username");const c={};(data||[]).forEach(p=>c[p.username]=(c[p.username]||0)+1);const list=Object.entries(c).sort((a,b)=>b[1]-a[1]);const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid gold;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2";d.innerHTML="<h2>🏅 Leaderboard</h2>"+list.map((p,i)=>"<p style='font-size:19px'>"+(i==0?"🥇":i==1?"🥈":i==2?"🥉":(i+1)+".")+" <b>"+p[0]+"</b> — "+p[1]+" tournaments</p>").join("");document.body.appendChild(d)}
-setTimeout(leaderboard,3500);
-</script>
-<script>
-function resultForm(){const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid #00c853;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";d.innerHTML=`<h2>📸 Submit Match Result</h2><input id="opp" placeholder="Opponent username"><br><input id="ms" type="number" placeholder="My score"> <input id="os" type="number" placeholder="Opponent score"><br><input id="shot" type="file" accept="image/*"><br><button onclick="submitResult()">SUBMIT RESULT</button><p id="rMsg"></p><div id="results"></div>`;document.body.appendChild(d);loadResults()}
-async function submitResult(){if(!me){rMsg.textContent="Login first";return}const f=shot.files[0];if(!f){rMsg.textContent="⚠️ Screenshot is required, no cheating!";return}rMsg.textContent="Uploading...";const path=Date.now()+"_"+f.name;const{error:e1}=await db.storage.from("screenshots").upload(path,f);if(e1){rMsg.textContent="❌ "+e1.message;return}const url=db.storage.from("screenshots").getPublicUrl(path).data.publicUrl;const{error}=await db.from("match_results").insert({player_id:me.id,username:myName,opponent:opp.value,my_score:+ms.value,opponent_score:+os.value,screenshot_url:url});rMsg.textContent=error?"❌ "+error.message:"✅ Result submitted, waiting for admin approval";loadResults()}
-async function loadResults(){const{data}=await db.from("match_results").select("*").order("created_at",{ascending:false}).limit(10);results.innerHTML="<h3>Recent Results</h3>"+(data||[]).map(r=>`<p><b>${r.username}</b> ${r.my_score} - ${r.opponent_score} <b>${r.opponent}</b> (${r.status})<br><img src="${r.screenshot_url}" style="width:200px;border-radius:10px"></p>`).join("")}
-setTimeout(resultForm,4000);
-</script>
-<script>
-async function approve(id,s){await db.from("match_results").update({status:s}).eq("id",id);loadResults()}
-async function loadResults(){const{data}=await db.from("match_results").select("*").order("created_at",{ascending:false}).limit(10);results.innerHTML="<h3>Recent Results</h3>"+(data||[]).map(r=>`<p><b>${r.username}</b> ${r.my_score} - ${r.opponent_score} <b>${r.opponent}</b> (${r.status=="approved"?"✅ approved":r.status=="rejected"?"❌ rejected":"⏳ pending"})<br><img src="${r.screenshot_url}" style="width:200px;border-radius:10px">${myName=="Smarty0665"&&r.status=="pending"?`<br><button onclick="approve('${r.id}','approved')">✅ APPROVE</button> <button onclick="approve('${r.id}','rejected')">❌ REJECT</button>`:""}</p>`).join("")}
-setTimeout(loadResults,4500);
-</script>
-<script>
-function adminForm(){if(myName!="Smarty0665")return;const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid red;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";d.innerHTML=`<h2>🛠️ Admin: Create Tournament</h2>
-<input id="tname" placeholder="Tournament name e.g. Kano League"><br>
-<select id="ttype"><option>League</option><option>Champions League</option><option>Knockout Cup</option><option>Friendly Cup</option></select><br>
-<label>⏱️ Match Time</label> <select id="ttime"><option>6 Minutes</option><option>8 Minutes</option><option>10 Minutes</option><option>15 Minutes</option></select><br>
-<label>🌤️ Condition</label> <select id="tcond"><option>Normal</option><option>Random</option><option>Excellent</option><option>Good</option></select><br>
-<label>⏰ Extra Time</label> <select id="textra"><option>Off</option><option>On</option></select>
-<label>🎯 Penalties</label> <select id="tpen"><option>Off</option><option>On</option></select><br>
-<input id="tmax" type="number" placeholder="Max players e.g. 16"><br>
-<button onclick="createT()">🏆 CREATE TOURNAMENT</button><p id="aMsg"></p><div id="tlist"></div>`;document.body.appendChild(d);listT()}
-async function createT(){if(!tname.value){aMsg.textContent="⚠️ Sa sunan tournament";return}const{error}=await db.from("tournaments").insert({name:tname.value,type:ttype.value,match_time:ttime.value,condition:tcond.value,extra_time:textra.value,penalties:tpen.value,max_players:+tmax.value||16});aMsg.textContent=error?"❌ "+error.message:"✅ An kirkiri "+tname.value;listT()}
-async function listT(){const{data}=await db.from("tournaments").select("*").order("id",{ascending:false});tlist.innerHTML="<h3>All Tournaments</h3>"+(data||[]).map(t=>`<p style="border-top:1px solid #333;padding:10px"><b>🏆 ${t.name}</b><br>${t.type||""} | ⏱️ ${t.match_time||"-"} | 🌤️ ${t.condition||"-"}<br>Extra: ${t.extra_time||"-"} | Penalties: ${t.penalties||"-"} | Max: ${t.max_players||"-"}<br><button onclick="joinById('${t.id}','${t.name}')">JOIN</button></p>`).join("")}
-async function joinById(id,name){if(!me){alert("Login first");return}const{error}=await db.from("tournament_players").insert({tournament_id:id,player_id:me.id,username:myName});alert(error?"⚠️ Already joined "+name:"✅ You joined "+name);showJoined();loadPlayers()}
-setTimeout(adminForm,5500);
-</script>
-<script>
-async function fixturesBox(){const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid #2196f3;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";d.innerHTML=`<h2>⚔️ Fixtures / Wasanni</h2><div id="fxAdmin"></div><div id="fxList">Loading...</div>`;document.body.appendChild(d);if(myName=="Smarty0665"){const{data}=await db.from("tournaments").select("id,name");fxAdmin.innerHTML=`<select id="fxT">${(data||[]).map(t=>`<option value="${t.id}|${t.name}">${t.name}</option>`).join("")}</select><br><input id="fxWhen" type="datetime-local"><br><button onclick="generateFixtures()">🎲 GENERATE FIXTURES</button><p id="fxMsg"></p>`}loadFixtures()}
-async function generateFixtures(){const[id,name]=fxT.value.split("|");const{data:players}=await db.from("tournament_players").select("username").eq("tournament_id",id);if(!players||players.length<2){fxMsg.textContent="⚠️ Sai players sun kai 2 a wannan tournament din tukuna";return}const names=[...new Set(players.map(p=>p.username))].sort(()=>Math.random()-0.5);await db.from("fixtures").delete().eq("tournament_id",id);const rows=[];for(let i=0;i<names.length;i+=2)rows.push({tournament_id:id,tournament_name:name,player1:names[i],player2:names[i+1]||"BYE (no opponent)",match_time:fxWhen.value});const{error}=await db.from("fixtures").insert(rows);fxMsg.textContent=error?"❌ "+error.message:"✅ An hada wasanni "+rows.length+" a "+name;loadFixtures()}
-async function loadFixtures(){const{data}=await db.from("fixtures").select("*").order("created_at",{ascending:true});fxList.innerHTML=data&&data.length?data.map(f=>`<p style="border-top:1px solid #333;padding:10px">🏆 <b>${f.tournament_name}</b><br>⚔️ <b>${f.player1}</b> vs <b>${f.player2}</b><br>🗓️ ${f.match_time?new Date(f.match_time).toLocaleString():"Lokaci bai sa ba"} | ${f.status}</p>`).join(""):"Babu fixtures tukuna"}
-setTimeout(fixturesBox,6000);
-</script>
-<script>
-function addPlayerBox(){if(myName!="Smarty0665")return;const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid #9c27b0;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";d.innerHTML=`<h2>➕ Admin: Add Player</h2><select id="apT"></select><br><input id="apName" placeholder="Player username e.g. Ali"><br><button onclick="addPlayer()">➕ ADD PLAYER</button><p id="apMsg"></p>`;document.body.appendChild(d);db.from("tournaments").select("id,name").then(({data})=>apT.innerHTML=(data||[]).map(t=>`<option value="${t.id}">${t.name}</option>`).join(""))}
-async function addPlayer(){if(!apName.value){apMsg.textContent="⚠️ Sa sunan player";return}const{error}=await db.from("tournament_players").insert({tournament_id:apT.value,username:apName.value});apMsg.textContent=error?"❌ "+error.message:"✅ An kara "+apName.value;apName.value="";loadPlayers()}
-setTimeout(addPlayerBox,6500);
-</script>
-<script>
-async function loadFixtures(){const{data}=await db.from("fixtures").select("*").order("created_at",{ascending:true});fxList.innerHTML=data&&data.length?data.map(f=>`<p style="border-top:1px solid #333;padding:10px">🏆 <b>${f.tournament_name}</b><br>⚔️ <b>${f.player1}</b> ${f.status=="completed"?f.score1+" - "+f.score2:"vs"} <b>${f.player2}</b><br>${f.status=="completed"?"🏅 Winner: <b>"+f.winner+"</b> | ✅ completed":"🗓️ "+(f.match_time?new Date(f.match_time).toLocaleString():"")+" | upcoming"}</p>`).join(""):"Babu fixtures tukuna"}
-function resultBox(){if(myName!="Smarty0665")return;const d=document.createElement("div");d.style.cssText="background:#111;border:2px solid #ff9800;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";d.innerHTML=`<h2>⚽ Submit Result</h2><select id="rsF"></select><br><input id="rs1" type="number" placeholder="Score Player 1" style="width:130px"> - <input id="rs2" type="number" placeholder="Score Player 2" style="width:130px"><br><button onclick="submitResult()">✅ SAVE RESULT</button><p id="rsMsg"></p>`;document.body.appendChild(d);loadResultList()}
-async function loadResultList(){const{data}=await db.from("fixtures").select("*").eq("status","upcoming");rsF.innerHTML=data&&data.length?data.map(f=>`<option value="${f.id}|${f.player1}|${f.player2}">${f.tournament_name}: ${f.player1} vs ${f.player2}</option>`).join(""):`<option value="">Babu wasan da ba a buga ba</option>`}
-async function submitResult(){if(!rsF.value||rs1.value==""||rs2.value==""){rsMsg.textContent="⚠️ Zabi wasa ka sa score biyu";return}const[id,p1,p2]=rsF.value.split("|");const s1=+rs1.value,s2=+rs2.value;const winner=s1>s2?p1:s2>s1?p2:"Draw";const{error}=await db.from("fixtures").update({score1:s1,score2:s2,winner:winner,status:"completed"}).eq("id",id);rsMsg.textContent=error?"❌ "+error.message:"✅ An ajiye: "+p1+" "+s1+" - "+s2+" "+p2+" | Winner: "+winner;loadFixtures();loadResultList()}
-setTimeout(resultBox,7000);
-</script>
-<style>
-body{background:#0a0a0a!important;color:#fff;font-family:Arial,sans-serif;margin:0;padding:0}
-button{background:#00c853;color:#fff;border:0;padding:12px 22px;border-radius:25px;font-weight:bold;font-size:16px;margin:5px}
-input,select{padding:12px;border-radius:10px;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:16px;margin:5px;max-width:85%}
-#topNav{position:sticky;top:0;background:#111;border-bottom:2px solid #00c853;padding:12px;text-align:center;z-index:999}
-#topNav a{color:#fff;text-decoration:none;font-weight:bold;margin:0 8px;font-size:15px}
-#hero{text-align:center;padding:35px 15px;background:linear-gradient(180deg,#003d1a,#0a0a0a)}
-.card{max-width:700px;margin:20px auto!important;border-radius:18px!important;box-shadow:0 4px 20px rgba(0,200,83,.25)}
-</style>
-<script>
-function organizeSite(){
-const nav=document.createElement("div");nav.id="topNav";nav.innerHTML=`<a href="#secTournaments">🏆 Tournaments</a><a href="#secFixtures">⚔️ Fixtures</a><a href="#secPlayers">👥 Players</a>`+(myName=="Smarty0665"?`<a href="#secAdmin">🔐 Admin</a>`:"");document.body.prepend(nav);
-const hero=document.createElement("div");hero.id="hero";hero.innerHTML=`<h1>⚽ Smart eFootball Arena 🏆</h1><p style="font-size:19px">Barka da zuwa Website dinmu!</p><p>By <b>Smarty0665</b> 👑</p>`;nav.after(hero);
-const heads=[...document.querySelectorAll("h1,h2")];
-function moveBox(words,id){const h=heads.find(x=>words.some(w=>x.textContent.includes(w)));if(!h)return;let box=h;while(box.parentElement&&box.parentElement!=document.body)box=box.parentElement;box.id=id;box.classList.add("card");document.body.appendChild(box)}
-moveBox(["All Tournaments","Tournaments"],"secTournaments");
-moveBox(["Fixtures"],"secFixtures");
-moveBox(["Players","Registered"],"secPlayers");
-const admin=document.createElement("div");admin.id="secAdmin";admin.innerHTML=`<h2 style="text-align:center;color:#ff9800">🔐 Admin Panel</h2>`;document.body.appendChild(admin);
-heads.filter(h=>["Create Tournament","Add Player","Submit Result","Admin"].some(w=>h.textContent.includes(w))).forEach(h=>{let box=h;while(box.parentElement&&box.parentElement!=document.body)box=box.parentElement;box.classList.add("card");admin.appendChild(box)});
-if(myName!="Smarty0665")admin.style.display="none";
-}
-setTimeout(organizeSite,8500);
-</script>
-<script>
-async function feedbackBox(){const d=document.createElement("div");d.id="secFeedback";d.className="card";d.style.cssText="background:#111;border:2px solid #e91e63;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";d.innerHTML=`<h2>📩 Feedback / Korafi</h2><p>Bayan wasa, idan akwai matsala ka fada mana a nan</p><select id="fbMatch"></select><br><select id="fbCat"><option>Abokin wasa bai zo ba</option><option>Lag / Network matsala</option><option>Score din ba daidai ba ne</option><option>An yi min zalunci / cheating</option><option>Wani abu daban</option></select><br><textarea id="fbMsg" placeholder="Rubuta korafinka a nan..." rows="4" style="width:85%;padding:12px;border-radius:10px;background:#1a1a1a;color:#fff;border:1px solid #444;font-size:16px"></textarea><br><button onclick="sendFeedback()">📩 TURO KORAFI</button><p id="fbMsg2"></p><div id="fbAdmin"></div>`;const fx=document.getElementById("secFixtures");fx?fx.after(d):document.body.appendChild(d);const{data}=await db.from("fixtures").select("*").order("created_at",{ascending:false});fbMatch.innerHTML=data&&data.length?data.map(f=>`<option value="${f.id}|${f.tournament_name}: ${f.player1} vs ${f.player2}">${f.tournament_name}: ${f.player1} vs ${f.player2}</option>`).join(""):`<option value="">Babu wasa tukuna</option>`;loadFeedbackAdmin()}
-async function sendFeedback(){if(!fbMatch.value||!fbMsg.value){fbMsg2.textContent="⚠️ Zabi wasa ka rubuta korafinka";return}const[id,name]=fbMatch.value.split("|");const{error}=await db.from("match_feedback").insert({fixture_id:id,match_name:name,username:myName||"Guest",category:fbCat.value,message:fbMsg.value});fbMsg2.textContent=error?"❌ "+error.message:"✅ An turo korafinka, admin zai duba";fbMsg.value="";loadFeedbackAdmin()}
-async function loadFeedbackAdmin(){if(myName!="Smarty0665")return;const{data}=await db.from("match_feedback").select("*").order("created_at",{ascending:false});fbAdmin.innerHTML="<h3>🔐 Korafe-korafe (Admin)</h3>"+(data&&data.length?data.map(f=>`<p style="border-top:1px solid #333;padding:10px;text-align:left">⚔️ ${f.match_name}<br>👤 <b>${f.username}</b> | ${f.category}<br>💬 ${f.message}<br>${f.status=="open"?`<button onclick="resolveFeedback(${f.id})">✅ An warware</button>`:"✅ An warware"}</p>`).join(""):"Babu korafi tukuna")}
-async function resolveFeedback(id){await db.from("match_feedback").update({status:"resolved"}).eq("id",id);loadFeedbackAdmin()}
-setTimeout(feedbackBox,9000);
-</script>
-<script>
-async function tableBox(){const d=document.createElement("div");d.id="secTable";d.className="card";d.style.cssText="background:#111;border:2px solid #ffc107;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2";d.innerHTML=`<h2>📊 League Table</h2><select id="tbT" onchange="loadTable()"></select><div id="tbList">Loading...</div>`;const fx=document.getElementById("secFixtures");fx?fx.after(d):document.body.appendChild(d);const{data}=await db.from("tournaments").select("id,name");tbT.innerHTML=(data||[]).map(t=>`<option value="${t.id}">${t.name}</option>`).join("");loadTable()}
-async function loadTable(){const{data}=await db.from("fixtures").select("*").eq("tournament_id",tbT.value).eq("status","completed");const s={};function team(n){if(!s[n])s[n]={n:n,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};return s[n]}(data||[]).forEach(f=>{if(f.player2.includes("BYE"))return;const a=team(f.player1),b=team(f.player2);a.p++;b.p++;a.gf+=f.score1;a.ga+=f.score2;b.gf+=f.score2;b.ga+=f.score1;if(f.score1>f.score2){a.w++;b.l++;a.pts+=3}else if(f.score2>f.score1){b.w++;a.l++;b.pts+=3}else{a.d++;b.d++;a.pts++;b.pts++}});const rows=Object.values(s).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf);tbList.innerHTML=rows.length?`<table style="width:100%;border-collapse:collapse;font-size:15px"><tr style="color:#ffc107"><th>#</th><th style="text-align:left">Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>`+rows.map((r,i)=>`<tr style="border-top:1px solid #333"><td>${i+1}</td><td style="text-align:left"><b>${r.n}</b></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf-r.ga}</td><td><b>${r.pts}</b></td></tr>`).join("")+"</table>":"Babu wasan da aka gama a wannan tournament din tukuna"}
-setTimeout(tableBox,9200);
-</script>
-<style>
-body{background:linear-gradient(180deg,#071a10,#0a0a0a 300px)!important}
-h2{color:#00e676!important;letter-spacing:1px}
-button{background:linear-gradient(90deg,#00c853,#00e676)!important;border-radius:30px!important;box-shadow:0 4px 15px rgba(0,230,118,.4)}
-.card{background:linear-gradient(180deg,#161616,#101010)!important;border:1px solid #2a2a2a!important;border-radius:22px!important;box-shadow:0 8px 30px rgba(0,0,0,.6)!important;padding:25px 18px!important}
-#tabs{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#0d0d0d;position:sticky;top:0;z-index:1000}
-#tabs button{white-space:nowrap;background:#1e1e1e!important;box-shadow:none;color:#ccc;padding:10px 18px}
-#tabs button.active{background:linear-gradient(90deg,#00c853,#00e676)!important;color:#fff}
-table th,table td{padding:10px 4px}
-</style>
-<script>
-const sections=[["hero","🏠 Home"],["secTournaments","🏆 Tournaments"],["secFixtures","⚔️ Fixtures"],["secTable","📊 Table"],["secFeedback","📩 Feedback"],["secPlayers","👥 Players"],["secAdmin","🔐 Admin"]];
-function showSec(id,btn){sections.forEach(([s])=>{const e=document.getElementById(s);if(e)e.style.display=s==id?"block":"none"});document.querySelectorAll("#tabs button").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");window.scrollTo(0,0)}
-function modernDesign(){const old=document.getElementById("topNav");if(old)old.remove();const tabs=document.createElement("div");tabs.id="tabs";tabs.innerHTML=sections.filter(([s])=>document.getElementById(s)&&(s!="secAdmin"||myName=="Smarty0665")).map(([s,label])=>`<button onclick="showSec('${s}',this)">${label}</button>`).join("");document.body.prepend(tabs);showSec("hero",tabs.querySelector("button"))}
-setTimeout(modernDesign,9800);
-</script>
-<script>
-function fixSections(){
-const known=["tabs","hero","secTournaments","secFixtures","secTable","secFeedback","secPlayers","secAdmin"];
-[...document.body.children].forEach(el=>{
-if(el.tagName!="DIV"||known.includes(el.id))return;
-const t=el.textContent;
-let target="secPlayers";
-if(t.includes("Leaderboard"))target="secTable";
-else if(t.includes("Recent Results")||t.includes("My score"))target="secFixtures";
-else if(t.includes("Create Tournament")||t.includes("Add Player"))target="secAdmin";
-const box=document.getElementById(target);
-if(box){el.classList.add("card");box.appendChild(el)}else el.style.display="none";
-});
-enforceAdmin();
-}
-function enforceAdmin(){
-const isAdmin=(typeof myName!="undefined"&&myName=="Smarty0665");
-if(!isAdmin){
-const a=document.getElementById("secAdmin");if(a)a.style.display="none";
-const fx=document.getElementById("fxAdmin");if(fx)fx.style.display="none";
-document.querySelectorAll("#tabs button").forEach(b=>{if(b.textContent.includes("Admin"))b.remove()});
-document.querySelectorAll("button").forEach(b=>{if(["GENERATE FIXTURES","CREATE TOURNAMENT","ADD PLAYER","SAVE RESULT"].some(x=>b.textContent.includes(x)))b.style.display="none"});
-}
-}
-setTimeout(fixSections,10200);
-setInterval(enforceAdmin,2000);
-</script>
-<script>
-function enforceAdmin(){
-const name=(typeof myName!="undefined"&&myName?myName:"").toLowerCase();
-const isAdmin=name=="smarty0665";
-const a=document.getElementById("secAdmin");
-const fx=document.getElementById("fxAdmin");
-if(isAdmin){
-if(fx)fx.style.display="block";
-const tabs=document.getElementById("tabs");
-if(tabs&&![...tabs.querySelectorAll("button")].some(b=>b.textContent.includes("Admin"))){
-const btn=document.createElement("button");btn.textContent="🔐 Admin";btn.onclick=()=>showSec("secAdmin",btn);tabs.appendChild(btn);
-}
-document.querySelectorAll("button").forEach(b=>{if(["GENERATE FIXTURES","CREATE TOURNAMENT","ADD PLAYER","SAVE RESULT"].some(x=>b.textContent.includes(x)))b.style.display=""});
-}else{
-if(a)a.style.display="none";
-if(fx)fx.style.display="none";
-document.querySelectorAll("#tabs button").forEach(b=>{if(b.textContent.includes("Admin"))b.remove()});
-document.querySelectorAll("button").forEach(b=>{if(["GENERATE FIXTURES","CREATE TOURNAMENT","ADD PLAYER","SAVE RESULT"].some(x=>b.textContent.includes(x)))b.style.display="none"});
-}
-}
-setInterval(enforceAdmin,1500);
-</script>
-<script>
-async function announcementBox(){
-const d=document.createElement("div");d.className="card";
-d.style.cssText="background:#111;border:2px solid #03a9f4;border-radius:15px;padding:20px;margin:20px auto;text-align:center;line-height:2.2;max-width:700px";
-const isAdmin=(typeof myName!="undefined"&&myName&&myName.toLowerCase()=="smarty0665");
-d.innerHTML=`<h2>📢 Sanarwa / Hukuncin Admin</h2><div id="anList">Loading...</div>`+(isAdmin?`<hr><input id="anTitle" placeholder="Title e.g. Hukunci: Mannnn vs Sorry" style="width:85%"><br><textarea id="anMsg" placeholder="Rubuta sanarwar a nan..." rows="3" style="width:85%;padding:12px;border-radius:10px;background:#1a1a1a;color:#fff;border:1px solid #444;font-size:16px"></textarea><br><button onclick="postAnnouncement()">📢 WALLAFA SANARWA</button><p id="anMsg2"></p>`:"");
-const hero=document.getElementById("hero");
-hero?hero.after(d):document.body.appendChild(d);
-if(hero&&document.getElementById("secTournaments"))d.style.display=hero.style.display;
-loadAnnouncements();
-}
-async function loadAnnouncements(){
-const{data}=await db.from("announcements").select("*").order("created_at",{ascending:false});
-const isAdmin=(typeof myName!="undefined"&&myName&&myName.toLowerCase()=="smarty0665");
-anList.innerHTML=data&&data.length?data.map(a=>`<div style="border-top:1px solid #333;padding:12px;text-align:left"><b>📢 ${a.title}</b><br>${a.message}<br><small>${new Date(a.created_at).toLocaleString()}</small>${isAdmin?`<br><button onclick="deleteAnnouncement(${a.id})">
-<script>
-const oldShowSec=showSec;
-showSec=function(id,btn){oldShowSec(id,btn);const v=document.getElementById("secVIP");if(v)v.style.display=id=="secVIP"?"block":"none"};
-async function vipBox(){
-const isAdmin=(typeof myName!="undefined"&&myName&&myName.toLowerCase()=="smarty0665");
-const d=document.createElement("div");d.id="secVIP";d.className="card";d.style.display="none";
-d.style.cssText+="background:#111;border:2px solid gold;border-radius:15px;padding:20px;margin:20px auto;text-align:center;line-height:2.2;max-width:700px";
-d.innerHTML=`<h2>👑 VIP / Gasa Mai Kudi</h2><div id="vipList">Loading...</div><hr><h3>📤 Tura Rasit</h3><select id="vipT"></select><br><input id="vipSender" placeholder="Sunan da ka tura kudi da shi"><br><input id="vipReceipt" type="file" accept="image/*"><br><button onclick="sendReceipt()">📤 TURO RASIT</button><p id="vipMsg"></p><div id="vipAdmin"></div>`;
-document.body.appendChild(d);
-const tabs=document.getElementById("tabs");
-if(tabs){const b=document.createElement("button");b.textContent="👑 VIP";b.onclick=()=>showSec("secVIP",b);tabs.appendChild(b)}
-if(isAdmin){
-const a=document.createElement("div");a.className="card";
-a.style.cssText="background:#111;border:2px solid gold;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";
-a.innerHTML=`<h2>👑 Admin: Create VIP Tournament</h2><input id="vipName" placeholder="Tournament name"><br><input id="vipFee" placeholder="Entry fee e.g. 1000"><br><input id="vipAccount" placeholder="Account: Bank - Number - Name" style="width:85%"><br><input id="vipMax" type="number" placeholder="Max players e.g. 16"><br><button onclick="createVip()">👑 CREATE VIP TOURNAMENT</button><p id="vipAdminMsg"></p>`;
-const admin=document.getElementById("secAdmin");admin?admin.appendChild(a):document.body.appendChild(a);
-}
-loadVip();
-}
-async function createVip(){
-const{error}=await db.from("tournaments").insert({name:vipName.value,type:"League",match_time:"6 Minutes",condition:"Normal",max_players:+vipMax.value||16,entry_fee:vipFee.value,account_details:vipAccount.value});
-vipAdminMsg.textContent=error?"❌ "+error.message:"✅ An kirkiri VIP tournament: "+vipName.value;loadVip();if(typeof loadTournaments=="function")loadTournaments();
-}
-async function loadVip(){
-const{data}=await db.from("tournaments").select("*").not("entry_fee","is",null);
-vipList.innerHTML=data&&data.length?data.map(t=>`<div style="border-top:1px solid #333;padding:12px">👑 <b>${t.name}</b><br>💰 Entry Fee: <b>₦${t.entry_fee}</b><br>🏦 ${t.account_details||""}</div>`).join(""):"Babu gasa mai kudi tukuna";
-vipT.innerHTML=data&&data.length?data.map(t=>`<option value="${t.id}|${t.name}|${t.entry
-<script>
-setTimeout(()=>{
-const old=document.getElementById("vipCreateFix");if(old)old.remove();
-const d=document.createElement("div");d.id="vipCreateFix";
-d.style.cssText="background:#111;border:2px solid gold;border-radius:15px;padding:20px;margin:20px auto;text-align:center;line-height:2.2;max-width:700px";
-d.innerHTML=`<h2>👑 Admin: Create VIP Tournament</h2><p>Logged in as: <b>${typeof myName!="undefined"?myName:"babu suna"}</b></p><input id="vipName2" placeholder="Tournament name"><br><input id="vipFee2" placeholder="Entry fee e.g. 1000"><br><input id="vipAccount2" placeholder="Account: Bank - Number - Name" style="width:85%"><br><input id="vipMax2" type="number" placeholder="Max players e.g. 16"><br><button onclick="createVip2()">👑 CREATE VIP TOURNAMENT</button><p id="vipAdminMsg2"></p>`;
-document.body.prepend(d);
-},12000);
-async function createVip2(){
-const{error}=await db.from("tournaments").insert({name:vipName2.value,type:"League",match_time:"6 Minutes",condition:"Normal",max_players:+vipMax2.value||16,entry_fee:vipFee2.value,account_details:vipAccount2.value});
-vipAdminMsg2.textContent=error?"❌ "+error.message:"✅ An kirkiri VIP tournament: "+vipName2.value;
-if(typeof loadVip=="function")loadVip();
-if(typeof loadTournaments=="function")loadTournaments();
-}
-</script>
-<script>
-async function notifBox(){
-const b=document.createElement("button");b.id="notifBtn";b.textContent="🔔";
-b.style.cssText="position:fixed;top:15px;right:15px;z-index:9999;font-size:22px;border-radius:50%;width:55px;height:55px";
-b.onclick=toggleNotif;document.body.appendChild(b);
-const d=document.createElement("div");d.id="notifPanel";
-d.style.cssText="display:none;position:fixed;top:80px;right:15px;z-index:9999;background:#111;border:2px solid #03a9f4;border-radius:15px;padding:20px;width:85%;max-width:400px;max-height:75vh;overflow:auto;line-height:2;text-align:center";
-const isAdmin=(typeof myName!="undefined"&&myName&&myName.toLowerCase()=="smarty0665");
-d.innerHTML=`<h2>🔔 Notifications</h2><div id="notifList">Loading...</div>`+(isAdmin?`<hr><h3>📤 Tura Notification (Admin)</h3><input id="notifTo" placeholder="Username ko ALL domin kowa" value="ALL"><br><input id="notifTitle" placeholder="Title"><br><textarea id="notifMsg" placeholder="Sako..." rows="3" style="width:85%;padding:12px;border-radius:10px;background:#1a1a1a;color:#fff;border:1px solid #444;font-size:16px"></textarea><br><button onclick="sendNotif()">📤 TURA</button><p id="notifSendMsg"></p>`:"");
-document.body.appendChild(d);
-loadNotif();
-setInterval(loadNotif,30000);
-}
-async function loadNotif(){
-if(typeof myName=="undefined"||!myName)return;
-const{data}=await db.from("notifications").select("*").or(`username.eq.${myName},username.eq.ALL`).order("created_at",{ascending:false});
-const unread=data?data.filter(n=>!n.is_read&&n.username==myName).length:0;
-notifBtn.textContent=unread?"🔔 "+unread:"🔔";
-notifList.innerHTML=data&&data.length?data.map(n=>`<div style="border-top:1px solid #333;padding:10px;text-align:left"><b>${n.is_read?"":"🔴 "}${n.title}</b><br>${n.message}<br><small>${new Date(n.created_at).toLocaleString()}</small></div>`).join(""):"Babu notification tukuna";
-}
-async function toggleNotif(){
-const p=document.getElementById("notifPanel");
-p.style.display=p.style.display=="none"?"block":"none";
-if(p.style.display=="block"){
-await loadNotif();
-await db.from("notifications").update({is_read:true}).eq("username",myName).eq("is_read",false);
-setTimeout(loadNotif,1000);
-}
-}
-async function sendNotif(){
-if(!notifTitle.value||!notifMsg.value){notifSendMsg.textContent="⚠️ Sa title da sako";return}
-const{error}=await db.from("notifications").insert({username:notifTo.value||"ALL",title:notifTitle.value,message:notifMsg.value});
-notifSendMsg.textContent=error?"❌ "+error.message:"✅ An tura notification";
-notifTitle.value="";notifMsg.value="";loadNotif();
-}
-setTimeout(notifBox,13000);
-</script>
-<script>
-const nb=document.createElement("button");
-nb.textContent="🔔 Notification";
-nb.style.cssText="position:fixed;bottom:20px;left:20px;z-index:99999;font-size:18px;padding:15px;border-radius:30px;background:#03a9f4;color:#fff;border:none";
-nb.onclick=async()=>{
-const old=document.getElementById("notifPanel2");if(old){old.remove();return}
-const d=document.createElement("div");d.id="notifPanel2";
-d.style.cssText="position:fixed;bottom:90px;left:20px;z-index:99999;background:#111;border:2px solid #03a9f4;border-radius:15px;padding:20px;width:85%;max-width:400px;max-height:70vh;overflow:auto;line-height:2;text-align:center";
-d.innerHTML="<h2>🔔 Notifications</h2><div id='notifList2'>Loading...</div>";
-document.body.appendChild(d);
-const{data,error}=await db.from("notifications").select("*").or("username.eq."+myName+",username.eq.ALL").order("created_at",{ascending:false});
-notifList2.innerHTML=error?"❌ "+error.message:(data.length?data.map(n=>"<div style='border-top:1px solid #333;padding:10px;text-align:left'><b>"+n.title+"</b><br>"+n.message+"</div>").join(""):"Babu notification tukuna");
-};
-document.body.appendChild(nb);
-</script>
-</script>
-<script>
-const bb=document.createElement("button");
-bb.textContent="🏆 Bracket";
-bb.style.cssText="position:fixed;bottom:20px;right:20px;z-index:99999;font-size:18px;padding:15px;border-radius:30px;background:#ff9800;color:#fff;border:none";
-bb.onclick=showBracket;
-document.body.appendChild(bb);
-async function showBracket(){
-const old=document.getElementById("bracketPanel");if(old){old.remove();return}
-const d=document.createElement("div");d.id="bracketPanel";
-d.style.cssText="position:fixed;bottom:90px;right:20px;z-index:99999;background:#111;border:2px solid #ff9800;border-radius:15px;padding:20px;width:85%;max-width:420px;max-height:75vh;overflow:auto;line-height:2;text-align:center";
-d.innerHTML="<h2>🏆 Bracket</h2><div id='bracketList'>Loading...</div>";
-document.body.appendChild(d);
-loadBracket();
-}
-async function loadBracket(){
-const{data,error}=await db.from("bracket").select("*").order("id");
-if(error){bracketList.innerHTML="❌ "+error.message;return}
-const s1=data.find(x=>x.stage=="semi1"),s2=data.find(x=>x.stage=="semi2"),f=data.find(x=>x.stage=="final");
-const win=m=>m.score1==null||m.score2==null?"":(m.score1>m.score2?m.player1:m.score2>m.score1?m.player2:"Draw");
-const champ=f.score1!=null&&f.score2!=null&&f.score1!=f.score2?win(f):"";
-const isAdmin=myName&&myName.toLowerCase()=="smarty0665";
-bracketList.innerHTML=
-"<h3>⚔️ Semi Final 1</h3>"+(s1.player1||"TBD")+" <b>"+(s1.score1??"-")+" - "+(s1.score2??"-")+"</b> "+(s1.player2||"TBD")+
-"<h3>⚔️ Semi Final 2</h3>"+(s2.player1||"TBD")+" <b>"+(s2.score1??"-")+" - "+(s2.score2??"-")+"</b> "+(s2.player2||"TBD")+
-"<h3>🏆 Final</h3>"+(f.player1||win(s1)||"TBD")+" <b>"+(f.score1??"-")+" - "+(f.score2??"-")+"</b> "+(f.player2||win(s2)||"TBD")+
-(champ?"<h2>👑 Champion: "+champ+"</h2>":"")+
-(isAdmin?"<hr><h3>Admin: Semi 1</h3><input id='bs1p1' placeholder='Player 1' value='"+(s1.player1||"")+"'><input id='bs1p2' placeholder='Player 2' value='"+(s1.player2||"")+"'><input id='bs1s1' type='number' placeholder='Score 1'><input id='bs1s2' type='number' placeholder='Score 2'>"+
-"<h3>Admin: Semi 2</h3><input id='bs2p1' placeholder='Player 1' value='"+(s2.player1||"")+"'><input id='bs2p2' placeholder='Player 2' value='"+(s2.player2||"")+"'><input id='bs2s1' type='number' placeholder='Score 1'><input id='bs2s2' type='number' placeholder='Score 2'>"+
-"<h3>Admin: Final Score</h3><input id='bfs1' type='number' placeholder='Score 1'><input id='bfs2' type='number' placeholder='Score 2'><br><button onclick='saveBracket()'>💾 SAVE BRACKET</button><p id='bracketMsg'></p>":"");
-}
-async function saveBracket(){
-await db.from("bracket").update({player1:bs1p1.value,player2:bs1p2.value,score1:bs1s1.value==""?null:+bs1s1.value,score2:bs1s2.value==""?null:+bs1s2.value}).eq("stage","semi1");
-await db.from("bracket").update({player1:bs2p1.value,player2:bs2p2.value,score1:bs2s1.value==""?null:+bs2s1.value,score2:bs2s2.value==""?null:+bs2s2.value}).eq("stage","semi2");
-const w1=bs1s1.value==""?"":(+bs1s1.value>+bs1s2.value?bs1p1.value:bs1p2.value);
-const w2=bs2s1.value==""?"":(+bs2s1.value>+bs2s2.value?bs2p1.value:bs2p2.value);
-await db.from("bracket").update({player1:w1,player2:w2,score1:bfs1.value==""?null:+bfs1.value,score2:bfs2.value==""?null:+bfs2.value}).eq("stage","final");
-bracketMsg.textContent="✅ An save bracket";
-setTimeout(loadBracket,1000);
-}
-</script>
-<script>
-document.querySelectorAll("button").forEach(b=>{
-if(b.textContent.includes("Bracket")){b.style.bottom="110px";b.style.right="15px"}
-if(b.textContent.includes("Notification")){b.style.bottom="110px";b.style.left="15px"}
-});
-</script>
-<style>
-*{box-sizing:border-box!important}
-html,body{overflow-x:hidden!important;max-width:100%!important;margin:0!important;padding:0 0 100px 0!important}
-body{font-family:Arial,sans-serif!important;background:#050505!important;color:#fff!important;text-align:center!important}
-h1{font-size:30px!important;line-height:1.2!important}
-h2{font-size:24px!important}
-a{color:#00ff88!important;text-decoration:none!important;margin:4px!important;font-size:15px!important}
-button{background:#00c853!important;color:#fff!important;border:none!important;border-radius:25px!important;padding:12px 20px!important;font-weight:bold!important;margin:6px!important}
-input{display:block!important;width:85%!important;max-width:340px!important;margin:8px auto!important;padding:13px!important;border-radius:10px!important;border:1px solid #00c853!important;background:#111!important;color:#fff!important}
-</style>
-<script>
-document.querySelectorAll("button").forEach(b=>{
-if(b.textContent.includes("Notification")){b.style.cssText="position:fixed;bottom:15px;left:12px;z-index:99999;font-size:14px;padding:12px 16px"}
-if(b.textContent.includes("Bracket")){b.style.cssText="position:fixed;bottom:15px;right:12px;z-index:99999;font-size:14px;padding:12px 16px;background:#ff9800"}
-});
-</script>
-<script>
-setInterval(()=>{
-if(!window.myName&&typeof myName=="undefined")return;
-const n=typeof myName!="undefined"?myName:"";
-if(n.toLowerCase()!="smarty0665")return;
-if(document.getElementById("adminNotifyBtn"))return;
-const b=document.createElement("button");
-b.id="adminNotifyBtn";b.textContent="✍️ Sanarwa";
-b.style.cssText="position:fixed;bottom:70px;left:12px;z-index:99999;background:#9c27b0;color:#fff;font-size:14px;padding:12px 16px;border-radius:25px;border:none";
-b.onclick=()=>{
-const old=document.getElementById("adminNotifyPanel");if(old){old.remove();return}
-const d=document.createElement("div");d.id="adminNotifyPanel";
-d.style.cssText="position:fixed;bottom:130px;left:12px;z-index:99999;background:#111;border:2px solid #9c27b0;border-radius:15px;padding:18px;width:85%;max-width:380px;text-align:center";
-d.innerHTML="<h3>✍️ Rubuta Sanarwa</h3><textarea id='notifyText' placeholder='Misali: Tournament zai fara karfe 8 na dare' style='width:90%;height:90px;border-radius:10px;padding:10px'></textarea><br><button onclick='sendNotify()'>📢 TURA SANARWA</button><p id='notifyMsg'></p>";
-document.body.appendChild(d);
-};
-document.body.appendChild(b);
-},1000);
-async function sendNotify(){
-const t=document.getElementById("notifyText").value.trim();
-if(!t){notifyMsg.textContent="Rubuta sanarwa tukuna";return}
-const{error}=await db.from("notifications").insert({message:t});
-notifyMsg.textContent=error?"❌ "+error.message:"✅ An tura sanarwa ga kowa";
-if(!error)document.getElementById("notifyText").value="";
-}
-</script>
-<script>
-async function showAllNotify(){
-const old=document.getElementById("allNotifyPanel");if(old){old.remove();return}
-const d=document.createElement("div");d.id="allNotifyPanel";
-d.style.cssText="position:fixed;bottom:80px;left:12px;right:12px;z-index:999999;background:#0a0a0a;border:2px solid #00c853;border-radius:16px;padding:18px;max-height:65vh;overflow:auto;text-align:left";
-d.innerHTML="<h3 style='text-align:center'>🔔 Notifications</h3><div id='allNotifyList'>Loading...</div>";
-document.body.appendChild(d);
-const{data,error}=await db.from("notifications").select("*").order("id",{ascending:false}).limit(30);
-if(error){allNotifyList.innerHTML="❌ "+error.message;return}
-if(!data.length){allNotifyList.innerHTML="Babu notification tukuna";return}
-allNotifyList.innerHTML=data.map(n=>"<div style='background:#161616;border-left:4px solid #00c853;border-radius:8px;padding:12px;margin:8px 0'>📢 "+(n.message||n.text||n.title||"")+"</div>").join("");
-}
-setInterval(()=>{
-document.querySelectorAll("button").forEach(b=>{
-if(b.dataset.notifyFixed)return;
-if(b.textContent.includes("Notification")||b.textContent.trim()=="🔔"){
-b.dataset.notifyFixed="1";b.onclick=e=>{e.stopPropagation();showAllNotify()};
-}
-});
-document.querySelectorAll("a").forEach(a=>{
-if(a.parentElement){a.parentElement.style.display="flex";a.parentElement.style.flexWrap="wrap";a.parentElement.style.justifyContent="center"}
-});
-},800);
-</script>
-<script>
-setInterval(()=>{
-["allNotifyPanel","adminNotifyPanel","bracketPanel"].forEach(id=>{
-const p=document.getElementById(id);
-if(!p||p.querySelector(".panelClose"))return;
-p.style.position="fixed";
-const x=document.createElement("button");
-x.className="panelClose";x.textContent="✖ Rufe";
-x.style.cssText="position:absolute;top:8px;right:8px;background:#d32f2f;color:#fff;border:none;border-radius:20px;padding:7px 13px;font-size:13px;z-index:5";
-x.onclick=()=>p.remove();
-p.appendChild(x);
-});
-},500);
-</script>
-<style>
-body{background:linear-gradient(180deg,#071633,#030712)!important;color:#fff!important;font-family:Arial,sans-serif!important}
-button{background:#b6ff00!important;color:#000!important;font-weight:bold!important}
-a{color:#fff!important}
-</style>
-<script>
-if(!document.getElementById("smartHeader")){
-const h=document.createElement("div");h.id="smartHeader";
-h.style.cssText="position:sticky;top:0;z-index:99998;background:#071633;padding:12px 14px 0;text-align:left;box-shadow:0 2px 12px #000";
-h.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center'><span style='font-size:20px'>👤 🔍 🔔</span><b style='font-size:22px'>⚽ SMART <span style=color:#b6ff00>ARENA</span></b></div><div id='smartTabs' style='display:flex;gap:18px;overflow-x:auto;padding:12px 2px;white-space:nowrap'></div>";
-document.body.prepend(h);
-const seen={};
-document.querySelectorAll("a").forEach(a=>{
-const t=a.textContent.trim();
-if(!t||seen[t.toLowerCase()])return;
-if(/home|tournament|player|leaderboard|community|dashboard|challenge/i.test(t)){
-seen[t.toLowerCase()]=1;
-a.style.cssText="color:#fff;font-weight:bold;font-size:14px;text-transform:uppercase;padding-bottom:6px;border-bottom:3px solid transparent";
-a.onclick=()=>{document.querySelectorAll("#smartTabs a").forEach(x=>x.style.borderBottom="3px solid transparent");a.style.borderBottom="3px solid #b6ff00"};
-smartTabs.appendChild(a);
-}
-});
-const first=document.querySelector("#smartTabs a");
-if(first)first.style.borderBottom="3px solid #b6ff00";
-}
-</script>
