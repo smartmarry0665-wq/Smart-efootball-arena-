@@ -283,3 +283,30 @@ async function loadAnnouncements(){
 const{data}=await db.from("announcements").select("*").order("created_at",{ascending:false});
 const isAdmin=(typeof myName!="undefined"&&myName&&myName.toLowerCase()=="smarty0665");
 anList.innerHTML=data&&data.length?data.map(a=>`<div style="border-top:1px solid #333;padding:12px;text-align:left"><b>📢 ${a.title}</b><br>${a.message}<br><small>${new Date(a.created_at).toLocaleString()}</small>${isAdmin?`<br><button onclick="deleteAnnouncement(${a.id})">
+<script>
+const oldShowSec=showSec;
+showSec=function(id,btn){oldShowSec(id,btn);const v=document.getElementById("secVIP");if(v)v.style.display=id=="secVIP"?"block":"none"};
+async function vipBox(){
+const isAdmin=(typeof myName!="undefined"&&myName&&myName.toLowerCase()=="smarty0665");
+const d=document.createElement("div");d.id="secVIP";d.className="card";d.style.display="none";
+d.style.cssText+="background:#111;border:2px solid gold;border-radius:15px;padding:20px;margin:20px auto;text-align:center;line-height:2.2;max-width:700px";
+d.innerHTML=`<h2>👑 VIP / Gasa Mai Kudi</h2><div id="vipList">Loading...</div><hr><h3>📤 Tura Rasit</h3><select id="vipT"></select><br><input id="vipSender" placeholder="Sunan da ka tura kudi da shi"><br><input id="vipReceipt" type="file" accept="image/*"><br><button onclick="sendReceipt()">📤 TURO RASIT</button><p id="vipMsg"></p><div id="vipAdmin"></div>`;
+document.body.appendChild(d);
+const tabs=document.getElementById("tabs");
+if(tabs){const b=document.createElement("button");b.textContent="👑 VIP";b.onclick=()=>showSec("secVIP",b);tabs.appendChild(b)}
+if(isAdmin){
+const a=document.createElement("div");a.className="card";
+a.style.cssText="background:#111;border:2px solid gold;border-radius:15px;padding:20px;margin:20px;text-align:center;line-height:2.2";
+a.innerHTML=`<h2>👑 Admin: Create VIP Tournament</h2><input id="vipName" placeholder="Tournament name"><br><input id="vipFee" placeholder="Entry fee e.g. 1000"><br><input id="vipAccount" placeholder="Account: Bank - Number - Name" style="width:85%"><br><input id="vipMax" type="number" placeholder="Max players e.g. 16"><br><button onclick="createVip()">👑 CREATE VIP TOURNAMENT</button><p id="vipAdminMsg"></p>`;
+const admin=document.getElementById("secAdmin");admin?admin.appendChild(a):document.body.appendChild(a);
+}
+loadVip();
+}
+async function createVip(){
+const{error}=await db.from("tournaments").insert({name:vipName.value,type:"League",match_time:"6 Minutes",condition:"Normal",max_players:+vipMax.value||16,entry_fee:vipFee.value,account_details:vipAccount.value});
+vipAdminMsg.textContent=error?"❌ "+error.message:"✅ An kirkiri VIP tournament: "+vipName.value;loadVip();if(typeof loadTournaments=="function")loadTournaments();
+}
+async function loadVip(){
+const{data}=await db.from("tournaments").select("*").not("entry_fee","is",null);
+vipList.innerHTML=data&&data.length?data.map(t=>`<div style="border-top:1px solid #333;padding:12px">👑 <b>${t.name}</b><br>💰 Entry Fee: <b>₦${t.entry_fee}</b><br>🏦 ${t.account_details||""}</div>`).join(""):"Babu gasa mai kudi tukuna";
+vipT.innerHTML=data&&data.length?data.map(t=>`<option value="${t.id}|${t.name}|${t.entry
